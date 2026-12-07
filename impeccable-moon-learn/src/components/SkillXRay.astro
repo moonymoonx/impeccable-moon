@@ -1,0 +1,263 @@
+---
+import type { SkillLine, XRayZone } from '../data/repo';
+
+export interface Props {
+  lines: SkillLine[];
+  zones: XRayZone[];
+}
+
+const { lines, zones } = Astro.props;
+const initialStart = zones[0]?.startLine ?? 1;
+const initialEnd = zones[0]?.endLine ?? 1;
+const annotatedLines = lines.map((line) => ({
+  ...line,
+  initialActive: line.lineNumber >= initialStart && line.lineNumber <= initialEnd,
+}));
+---
+
+<section class="xray-wrap" aria-label="Interactive SKILL.src.md source inspector">
+  <div class="xray-strip-wrap">
+    <div class="ks-instrument-strip" role="tablist" aria-label="Inspect SKILL.src.md zones" data-xray-tablist>
+      {zones.map((zone, idx) => (
+        <button
+          type="button"
+          class={`ks-instrument-key${idx === 0 ? ' is-active' : ''}`}
+          role="tab"
+          id={`xray-tab-${zone.id}`}
+          aria-controls={`xray-panel-${zone.id}`}
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          data-xray-tab={zone.id}
+          data-start-line={zone.startLine}
+          data-end-line={zone.endLine}
+        >
+          {zone.label}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <div class="xray-grid">
+    <div class="paper-well xray-code-pane" aria-label="Source lines from skill/SKILL.src.md">
+      <div class="xray-code-head">
+        <span class="mono xray-filename">skill/SKILL.src.md</span>
+        <span class="mono small-copy">{lines.length} lines total</span>
+      </div>
+      <div class="xray-lines" id="xray-lines">
+        {annotatedLines.map((line) => (
+          <div
+            class={`xray-line${line.initialActive ? ' is-highlighted' : ''}`}
+            data-line-number={line.lineNumber}
+          >
+            <span class="xray-mark" aria-hidden="true"></span>
+            <span class="xray-num mono tabular">{line.lineNumber}</span>
+            <span class="xray-text mono">{line.text || ' '}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="xray-notes-pane">
+      {zones.map((zone, idx) => (
+        <article
+          class="paper-panel xray-note"
+          role="tabpanel"
+          id={`xray-panel-${zone.id}`}
+          aria-labelledby={`xray-tab-${zone.id}`}
+          data-xray-panel={zone.id}
+          hidden={idx !== 0}
+        >
+          <h3 class="xray-note-title">{zone.label}</h3>
+          <p>{zone.summary}</p>
+
+          <div class="xray-callout">
+            <h4 class="xray-subhead">Why Impeccable writes it this way</h4>
+            <p class="small-copy">{zone.whyImpeccableDoesIt}</p>
+          </div>
+
+          <div class="xray-callout">
+            <h4 class="xray-subhead">What to copy for your own skills</h4>
+            <p class="small-copy">{zone.lessonForYourSkills}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .xray-wrap {
+    margin-top: 24px;
+    display: grid;
+    gap: 18px;
+  }
+
+  .xray-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .xray-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .xray-code-pane {
+    min-width: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .xray-notes-pane {
+    min-width: 0;
+  }
+
+  .xray-code-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--ks-rule);
+    background: var(--ks-paper-raised);
+  }
+
+  .xray-filename {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--ks-patina-deep);
+  }
+
+  .xray-lines {
+    position: relative;
+    max-height: 460px;
+    overflow: auto;
+    padding: 12px 0;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+  }
+
+  .xray-line {
+    display: grid;
+    grid-template-columns: 10px 36px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    padding: 2px 16px;
+    color: var(--ks-text-muted);
+    cursor: pointer;
+    transition: color var(--ks-quick) var(--ks-ease);
+  }
+
+  .xray-line:hover {
+    color: var(--ks-ink);
+  }
+
+  .xray-mark {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: transparent;
+  }
+
+  .xray-line.is-highlighted {
+    color: var(--ks-ink);
+    font-weight: 500;
+  }
+
+  .xray-line.is-highlighted .xray-mark {
+    background: var(--ks-kinpaku);
+    box-shadow: var(--ks-led);
+  }
+
+  .xray-num {
+    text-align: right;
+    color: var(--ks-text-faint);
+    user-select: none;
+  }
+
+  .xray-line.is-highlighted .xray-num {
+    color: var(--ks-patina-deep);
+    font-weight: 700;
+  }
+
+  .xray-text {
+    white-space: pre;
+  }
+
+  .xray-note-title {
+    margin-top: 0;
+    margin-bottom: 10px;
+    font-size: 1.25rem;
+  }
+
+  .xray-callout {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--ks-rule);
+  }
+
+  .xray-subhead {
+    margin: 0 0 6px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ks-ink);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .xray-line {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { setupTablist } from '../lib/controls';
+
+  const xrayTablist = document.querySelector('[data-xray-tablist]');
+  const xrayPanels = document.querySelectorAll<HTMLElement>('[data-xray-panel]');
+  const xrayLines = document.querySelectorAll<HTMLElement>('[data-line-number]');
+  const linesContainer = document.getElementById('xray-lines');
+  const xrayButtons = Array.from(xrayTablist?.querySelectorAll<HTMLButtonElement>('[data-xray-tab]') || []);
+
+  setupTablist(xrayTablist, (btn) => {
+    const targetId = btn.dataset.xrayTab;
+    const startLine = Number(btn.dataset.startLine);
+    const endLine = Number(btn.dataset.endLine);
+
+    xrayPanels.forEach((panel) => {
+      panel.hidden = panel.dataset.xrayPanel !== targetId;
+    });
+
+    let firstHighlighted: HTMLElement | null = null;
+    xrayLines.forEach((row) => {
+      const num = Number(row.dataset.lineNumber);
+      const active = num >= startLine && num <= endLine;
+      row.classList.toggle('is-highlighted', active);
+      if (active && !firstHighlighted) {
+        firstHighlighted = row;
+      }
+    });
+
+    if (firstHighlighted && linesContainer) {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const offsetTop = (firstHighlighted as HTMLElement).offsetTop;
+      linesContainer.scrollTo({
+        top: Math.max(0, offsetTop - 20),
+        behavior: reduced ? 'auto' : 'smooth',
+      });
+    }
+  });
+
+  xrayLines.forEach((row) => {
+    row.addEventListener('click', () => {
+      const lineNum = Number(row.dataset.lineNumber);
+      const matchingTab = xrayButtons.find((btn) => {
+        const s = Number(btn.dataset.startLine);
+        const e = Number(btn.dataset.endLine);
+        return lineNum >= s && lineNum <= e;
+      });
+      matchingTab?.click();
+    });
+  });
+</script>

@@ -1,0 +1,259 @@
+---
+import type { ContextBudgetSample } from '../data/repo';
+
+export interface Props {
+  samples: ContextBudgetSample[];
+}
+
+const { samples } = Astro.props;
+const defaultSample = samples[0];
+
+function formatKb(bytes: number): string {
+  return `${(bytes / 1024).toFixed(1)} KB`;
+}
+
+function pctOfFull(partBytes: number, sample: ContextBudgetSample): string {
+  const full = sample.skillBytes + sample.totalReferenceBytes;
+  return `${Math.max(1.2, (partBytes / full) * 100).toFixed(2)}%`;
+}
+
+const fullTotalKb = formatKb(defaultSample.skillBytes + defaultSample.totalReferenceBytes);
+---
+
+<section class="budget-wrap" aria-label="Measured progressive disclosure context budget visualizer">
+  <div class="budget-top">
+    <div class="ks-instrument-strip" role="tablist" aria-label="Select command to measure loaded bytes" data-budget-tablist>
+      {samples.map((sample, idx) => (
+        <button
+          type="button"
+          class={`ks-instrument-key${idx === 0 ? ' is-active' : ''}`}
+          role="tab"
+          id={`budget-tab-${sample.id}`}
+          aria-controls="budget-readout"
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          data-budget-id={sample.id}
+        >
+          {sample.label}
+        </button>
+      ))}
+    </div>
+
+    <p class="small-copy mono budget-stat" id="budget-stat" aria-live="polite">
+      {formatKb(defaultSample.loadedBytes)} loaded instead of {fullTotalKb} ({defaultSample.savedPercent}% context saved)
+    </p>
+  </div>
+
+  <div class="paper-panel budget-panel" id="budget-readout" role="tabpanel" aria-labelledby={`budget-tab-${defaultSample.id}`}>
+    <div class="bar-group">
+      <div class="bar-label-row">
+        <span class="bar-title">Naive single-file prompt (all 45 playbooks combined)</span>
+        <span class="mono small-copy tabular" id="budget-full-kb">{fullTotalKb}</span>
+      </div>
+      <div class="bar-track" aria-hidden="true">
+        <div class="bar-fill-full"></div>
+      </div>
+    </div>
+
+    <div class="bar-group">
+      <div class="bar-label-row">
+        <span class="bar-title" id="budget-loaded-label">
+          Impeccable progressive disclosure (SKILL.src.md + craft-floor.md + {defaultSample.id}.md)
+        </span>
+        <span class="mono small-copy tabular" id="budget-loaded-kb">{formatKb(defaultSample.loadedBytes)}</span>
+      </div>
+      <div class="bar-track" aria-hidden="true">
+        <div
+          class="bar-seg-router"
+          id="budget-seg-router"
+          style={`width:${pctOfFull(defaultSample.skillBytes + defaultSample.craftFloorBytes, defaultSample)}`}
+        ></div>
+        <div
+          class="bar-seg-playbook"
+          id="budget-seg-playbook"
+          style={`width:${pctOfFull(defaultSample.playbookBytes, defaultSample)}`}
+        ></div>
+      </div>
+    </div>
+
+    <div class="budget-breakdown">
+      <div class="breakdown-item">
+        <span class="swatch swatch-router" aria-hidden="true"></span>
+        <span class="small-copy mono tabular" id="budget-router-bytes">
+          SKILL.src.md + craft-floor.md: {formatKb(defaultSample.skillBytes + defaultSample.craftFloorBytes)}
+        </span>
+      </div>
+      <div class="breakdown-item">
+        <span class="swatch swatch-playbook" aria-hidden="true"></span>
+        <span class="small-copy mono tabular" id="budget-playbook-bytes">
+          {defaultSample.playbookFile}: {formatKb(defaultSample.playbookBytes)}
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script type="application/json" id="budget-samples-data" set:html={JSON.stringify(samples)}></script>
+
+<style>
+  .budget-wrap {
+    margin-top: 24px;
+    display: grid;
+    gap: 16px;
+  }
+
+  .budget-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+  }
+
+  .budget-stat {
+    margin: 0;
+    color: var(--ks-patina-deep);
+    font-weight: 600;
+  }
+
+  .budget-panel {
+    display: grid;
+    gap: 18px;
+  }
+
+  .bar-group {
+    display: grid;
+    gap: 8px;
+  }
+
+  .bar-label-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px 16px;
+  }
+
+  .bar-title {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--ks-ink);
+  }
+
+  .bar-track {
+    height: 16px;
+    width: 100%;
+    background: var(--ks-paper-deep);
+    border: 1px solid var(--ks-rule);
+    border-radius: var(--ks-radius-sm);
+    overflow: hidden;
+    display: flex;
+  }
+
+  .bar-fill-full {
+    width: 100%;
+    height: 100%;
+    background: var(--ks-gray-2);
+  }
+
+  .bar-seg-router {
+    height: 100%;
+    background: var(--ks-ink);
+    transition: width var(--ks-settle) var(--ks-ease);
+  }
+
+  .bar-seg-playbook {
+    height: 100%;
+    background: var(--ks-patina);
+    transition: width var(--ks-settle) var(--ks-ease);
+  }
+
+  .budget-breakdown {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    padding-top: 14px;
+    border-top: 1px solid var(--ks-rule);
+  }
+
+  .breakdown-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    flex: none;
+  }
+
+  .swatch-router {
+    background: var(--ks-ink);
+  }
+
+  .swatch-playbook {
+    background: var(--ks-patina);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bar-seg-router,
+    .bar-seg-playbook {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { setupTablist } from '../lib/controls';
+
+  interface BudgetSample {
+    id: string;
+    label: string;
+    playbookFile: string;
+    skillBytes: number;
+    craftFloorBytes: number;
+    playbookBytes: number;
+    totalReferenceBytes: number;
+    loadedBytes: number;
+    savedPercent: number;
+  }
+
+  const raw = document.getElementById('budget-samples-data')?.textContent || '[]';
+  const samples: BudgetSample[] = JSON.parse(raw);
+
+  const tablist = document.querySelector('[data-budget-tablist]');
+  const readout = document.getElementById('budget-readout');
+  const statEl = document.getElementById('budget-stat');
+  const loadedLabel = document.getElementById('budget-loaded-label');
+  const loadedKb = document.getElementById('budget-loaded-kb');
+  const segRouter = document.getElementById('budget-seg-router');
+  const segPlaybook = document.getElementById('budget-seg-playbook');
+  const routerBytesEl = document.getElementById('budget-router-bytes');
+  const playbookBytesEl = document.getElementById('budget-playbook-bytes');
+
+  const fmt = (bytes: number) => `${(bytes / 1024).toFixed(1)} KB`;
+
+  setupTablist(tablist, (btn) => {
+    const sample = samples.find((s) => s.id === btn.dataset.budgetId);
+    if (!sample) return;
+
+    const fullBytes = sample.skillBytes + sample.totalReferenceBytes;
+    const routerCombined = sample.skillBytes + sample.craftFloorBytes;
+    const routerPct = Math.max(1.2, (routerCombined / fullBytes) * 100).toFixed(2);
+    const playPct = Math.max(1.0, (sample.playbookBytes / fullBytes) * 100).toFixed(2);
+
+    if (readout) readout.setAttribute('aria-labelledby', btn.id);
+    if (statEl) {
+      statEl.textContent = `${fmt(sample.loadedBytes)} loaded instead of ${fmt(fullBytes)} (${sample.savedPercent}% context saved)`;
+    }
+    if (loadedLabel) {
+      loadedLabel.textContent = `Impeccable progressive disclosure (SKILL.src.md + craft-floor.md + ${sample.id}.md)`;
+    }
+    if (loadedKb) loadedKb.textContent = fmt(sample.loadedBytes);
+    if (segRouter) segRouter.style.width = `${routerPct}%`;
+    if (segPlaybook) segPlaybook.style.width = `${playPct}%`;
+    if (routerBytesEl) routerBytesEl.textContent = `SKILL.src.md + craft-floor.md: ${fmt(routerCombined)}`;
+    if (playbookBytesEl) playbookBytesEl.textContent = `${sample.playbookFile}: ${fmt(sample.playbookBytes)}`;
+  });
+</script>

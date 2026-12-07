@@ -1,0 +1,123 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FilePeek from '../components/FilePeek.astro';
+import SkillPromptBuilder from '../components/SkillPromptBuilder.astro';
+import { loadRepoSnapshot } from '../data/repo';
+
+const repo = await loadRepoSnapshot();
+
+const sections = [
+  { id: 'six-patterns', label: 'Six engineering patterns' },
+  { id: 'prompt-workbench', label: 'Skill prompt workbench' },
+];
+---
+
+<BaseLayout
+  title="Craft a skill: six engineering lessons from Impeccable | Impeccable Field Guide"
+  description="Turn Impeccable's modular architecture into six practical rules and generate custom architectural prompts for Claude, Gemini, or Grok."
+  currentPath="craft-a-skill"
+  chapterLabel="Chapter 3 of 3"
+  readingTime="5 min read"
+  sections={sections}
+  prev={{ href: 'playbook', label: 'Chapter 2: How to use Impeccable' }}
+>
+  <section class="hero-band">
+    <h1>Six lessons from Impeccable for building your own skills</h1>
+    <p class="lead">
+      You do not need to hand-write every line of Markdown or Rust to create modular AI skills. Once you see why Impeccable separates routers, playbooks, memory, and checks, you can direct Claude, Gemini, or Grok to scaffold clean skills instead of single bloated prompts.
+    </p>
+  </section>
+
+  <section class="section-band" id="six-patterns">
+    <h2>Six patterns to ask for every time you build a skill</h2>
+    <p>
+      Each lesson below contrasts a common beginner habit with the exact architectural pattern Impeccable uses in production. Open any drawer to inspect real lines from this repository.
+    </p>
+
+    <div class="principles-list">
+      {repo.principles.map((item) => (
+        <article class="paper-panel principle-block">
+          <h3 class="principle-title">{item.title}</h3>
+
+          <div class="comparison-pair">
+            <div class="comparison-col">
+              <p class="pair-label mono">What beginners ask</p>
+              <p class="small-copy">{item.beginnerHabit}</p>
+            </div>
+            <div class="comparison-col">
+              <p class="pair-label mono pair-label-patina">What Impeccable does instead</p>
+              <p class="small-copy">{item.impeccableWay}</p>
+            </div>
+          </div>
+
+          <FilePeek
+            filePath={item.repoExamplePath}
+            note={item.repoExampleSummary}
+            code={item.repoExcerpt}
+          />
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="section-band" id="prompt-workbench">
+    <h2>Skill architecture prompt workbench</h2>
+    <p>
+      Choose a starting archetype, customize the skill name and goal, toggle the architectural modules you want, and copy the structured prompt into Claude, Gemini, Grok, or Antigravity. Notice how the folder blueprint updates live on the right.
+    </p>
+    <SkillPromptBuilder archetypes={repo.archetypes} />
+  </section>
+</BaseLayout>
+
+<style>
+  .principles-list {
+    margin-top: 24px;
+    display: grid;
+    gap: 20px;
+    min-width: 0;
+  }
+
+  .principle-block {
+    min-width: 0;
+    display: grid;
+    gap: 14px;
+  }
+
+  .principle-title {
+    margin: 0;
+    font-size: 1.1875rem;
+    font-weight: 600;
+  }
+
+  .comparison-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 24px;
+    padding-top: 14px;
+    border-top: 1px solid var(--ks-rule);
+  }
+
+  @media (max-width: 760px) {
+    .comparison-pair {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .comparison-col {
+    min-width: 0;
+    display: grid;
+    gap: 4px;
+    align-content: start;
+  }
+
+  .pair-label {
+    margin: 0 0 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ks-text-muted);
+  }
+
+  .pair-label-patina {
+    color: var(--ks-patina-deep);
+  }
+</style>

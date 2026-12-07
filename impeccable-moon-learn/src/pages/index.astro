@@ -1,0 +1,269 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ButtonArrow from '../components/ButtonArrow.astro';
+import SlopCraftBench from '../components/SlopCraftBench.astro';
+import { loadRepoSnapshot } from '../data/repo';
+import { withBase } from '../lib/paths';
+
+const repo = await loadRepoSnapshot();
+
+const sections = [
+  { id: 'slop-problem', label: 'Why AI defaults to slop' },
+  { id: 'specimen-bench', label: 'Slop vs. craft bench' },
+  { id: 'learning-path', label: 'Three chapters' },
+];
+---
+
+<BaseLayout
+  title="Impeccable Field Guide: What, Why, and How It Works"
+  description="An interactive guide to how Impeccable eliminates AI UI slop, how it is engineered across Markdown and Rust, and how to build modular AI skills."
+  currentPath=""
+  chapterLabel="Overview"
+  readingTime="3 min read"
+  sections={sections}
+  next={{ href: 'anatomy', label: 'Chapter 1: How Impeccable is built' }}
+>
+  <section class="hero-band">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <h1>Why AI interfaces look identical, and how Impeccable fixes the root cause</h1>
+        <p class="lead">
+          Ask an AI coding assistant to build a web page with zero guidance and it falls back to safe habits: generic fonts, purple gradients, nested boxes, and vague copy. Impeccable replaces guesswork with {repo.counts.commands} named design commands, project memory files, and {repo.counts.rules} automated checks.
+        </p>
+        <p class="small-copy mono hero-meta">
+          {repo.counts.commands} commands · {repo.counts.providers} tool builds · {repo.counts.rules} deterministic rules
+        </p>
+        <div class="ks-button-row">
+          <a class="ks-button ks-button-primary" href={withBase('anatomy')}>
+            Start Chapter 1: Anatomy
+            <ButtonArrow />
+          </a>
+          <a class="ks-button ks-button-secondary" href={withBase('playbook')}>
+            Explore {repo.counts.commands} commands
+          </a>
+        </div>
+      </div>
+
+      <aside class="paper-panel repo-ledger" aria-label="Live repository specification">
+        <div class="ledger-head">
+          <p class="ledger-title">Inside this checkout</p>
+          <span class="ks-tag ks-tag-status">
+            <span class="ks-dot ks-dot-patina" aria-hidden="true"></span>
+            v{repo.counts.engineVersion}
+          </span>
+        </div>
+
+        <dl class="ledger-rows">
+          <div class="ledger-row">
+            <dt>Skill router</dt>
+            <dd class="mono tabular"><code>SKILL.src.md</code> ({repo.counts.skillLines} lines)</dd>
+          </div>
+          <div class="ledger-row">
+            <dt>Playbooks</dt>
+            <dd class="mono tabular">{repo.counts.referenceFiles} Markdown files</dd>
+          </div>
+          <div class="ledger-row">
+            <dt>Reviewer roles</dt>
+            <dd class="mono tabular">{repo.counts.agentFiles} subagent specs</dd>
+          </div>
+          <div class="ledger-row">
+            <dt>Compiled builds</dt>
+            <dd class="mono tabular">{repo.counts.providers} AI coding tools</dd>
+          </div>
+          <div class="ledger-row">
+            <dt>Detector engine</dt>
+            <dd class="mono tabular">{repo.counts.rules} rules ({repo.counts.crates} Rust crates)</dd>
+          </div>
+        </dl>
+
+        <p class="small-copy ledger-foot">
+          <a href={withBase('anatomy')}>See how all three layers connect</a>
+        </p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section-band" id="slop-problem">
+    <h2>What goes wrong when you ask an AI to design</h2>
+    <p>
+      Language models learn statistical averages from millions of templates on the web. When a prompt asks for something vague like "make a modern pricing card" or "make it pop", the model picks the most common patterns in its training set.
+    </p>
+    <p>
+      Impeccable breaks that pattern in three places at once: it gives you {repo.counts.commands} exact design commands in <code>skill/reference/</code>, compiles them for {repo.counts.providers} AI coding tools from one source tree, and runs {repo.counts.rules} deterministic slop and quality rules right after code edits.
+    </p>
+  </section>
+
+  <section class="section-band" id="specimen-bench">
+    <h2>Interactive bench: default AI output versus Impeccable craft</h2>
+    <p>
+      Toggle between a typical unguided AI card and an Impeccable component built with this repository's rules, then inspect each specific fix on the right.
+    </p>
+    <SlopCraftBench />
+  </section>
+
+  <section class="section-band" id="learning-path">
+    <h2>Read the three chapters in order</h2>
+    <p>
+      You do not need deep engineering experience to benefit from Impeccable. Read these three chapters in order to inspect how the repository works, use the commands in your own projects, and direct Claude, Gemini, or Grok to build clean skills.
+    </p>
+
+    <div class="path-ledger">
+      <article class="path-row">
+        <div class="path-meta">
+          <h3 class="path-title">Chapter 1: anatomy of the repository</h3>
+          <span class="mono path-tag">Markdown + compiler + Rust</span>
+        </div>
+        <p class="path-copy">
+          Open the three layers behind the repository, measure progressive disclosure byte budgets, inspect <code>skill/SKILL.src.md</code>, and learn key concepts in plain language.
+        </p>
+        <a class="path-link" href={withBase('anatomy')}>Open Anatomy</a>
+      </article>
+
+      <article class="path-row">
+        <div class="path-meta">
+          <h3 class="path-title">Chapter 2: playbook and detector</h3>
+          <span class="mono path-tag">{repo.counts.commands} commands · {repo.counts.rules} rules</span>
+        </div>
+        <p class="path-copy">
+          Follow the five-step cadence, test your instinct on real scenarios, search all {repo.counts.commands} commands by symptom, and inspect all {repo.counts.rules} detector rules.
+        </p>
+        <a class="path-link" href={withBase('playbook')}>Open Playbook</a>
+      </article>
+
+      <article class="path-row">
+        <div class="path-meta">
+          <h3 class="path-title">Chapter 3: skill craft workbench</h3>
+          <span class="mono path-tag">6 lessons + prompt builder</span>
+        </div>
+        <p class="path-copy">
+          Apply six architectural lessons extracted from Impeccable to your own skills, and use the Prompt Workbench to generate a blueprint for Claude, Gemini, Grok, or Antigravity.
+        </p>
+        <a class="path-link" href={withBase('craft-a-skill')}>Open Skill craft</a>
+      </article>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+    gap: 24px 36px;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .hero-copy {
+    min-width: 0;
+  }
+
+  .hero-meta {
+    margin: 14px 0 0;
+    color: var(--ks-patina-deep);
+  }
+
+  .repo-ledger {
+    min-width: 0;
+    display: grid;
+    gap: 14px;
+  }
+
+  .ledger-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ledger-title {
+    margin: 0;
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--ks-ink);
+  }
+
+  .ledger-rows {
+    margin: 0;
+    display: grid;
+  }
+
+  .ledger-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px 12px;
+    padding: 9px 0;
+    border-top: 1px solid var(--ks-rule);
+    font-size: 0.875rem;
+  }
+
+  .ledger-row dt {
+    color: var(--ks-text-muted);
+  }
+
+  .ledger-row dd {
+    margin: 0;
+    color: var(--ks-ink);
+    font-weight: 500;
+  }
+
+  .ledger-foot {
+    margin: 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--ks-rule);
+  }
+
+  .path-ledger {
+    margin-top: 20px;
+    background: var(--ks-paper-raised);
+    border: 1px solid var(--ks-rule);
+    border-radius: var(--ks-radius-md);
+  }
+
+  .path-row {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--ks-rule);
+    display: grid;
+    gap: 8px;
+  }
+
+  .path-row:last-child {
+    border-bottom: 0;
+  }
+
+  .path-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px 16px;
+  }
+
+  .path-title {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .path-tag {
+    font-size: 0.8125rem;
+    color: var(--ks-patina-deep);
+  }
+
+  .path-copy {
+    margin: 0;
+  }
+
+  .path-link {
+    justify-self: start;
+    font-weight: 600;
+    font-size: 0.9375rem;
+  }
+</style>

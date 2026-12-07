@@ -1,0 +1,260 @@
+---
+import type { RuleEntry } from '../data/repo';
+
+export interface Props {
+  rules: RuleEntry[];
+}
+
+const { rules } = Astro.props;
+const slopCount = rules.filter((r) => r.category === 'slop').length;
+const qualityCount = rules.filter((r) => r.category === 'quality').length;
+const INITIAL_LIMIT = 14;
+---
+
+<Fragment set:html={'<!-- impeccable-disable marketing-buzzword: RuleExplorer displays literal rule descriptions from crates/live/assets/antipatterns.json -->'} />
+<section class="rules-wrap" aria-label="Interactive detector rules explorer">
+  <div class="rules-controls">
+    <div class="ks-instrument-strip" role="group" aria-label="Filter detector rules by category">
+      <button
+        type="button"
+        class="ks-instrument-key is-active"
+        aria-pressed="true"
+        data-rule-cat="all"
+      >
+        All rules ({rules.length})
+      </button>
+      <button
+        type="button"
+        class="ks-instrument-key"
+        aria-pressed="false"
+        data-rule-cat="slop"
+      >
+        AI tells ({slopCount})
+      </button>
+      <button
+        type="button"
+        class="ks-instrument-key"
+        aria-pressed="false"
+        data-rule-cat="quality"
+      >
+        Quality ({qualityCount})
+      </button>
+    </div>
+
+    <div class="rules-search-box">
+      <label class="small-copy mono rules-label" for="rule-search">
+        Search rule ID or description
+      </label>
+      <input
+        id="rule-search"
+        class="ks-input"
+        type="search"
+        placeholder="Try: contrast, nested, font, heading, dash"
+      />
+    </div>
+  </div>
+
+  <p class="small-copy mono rules-count" id="rule-count" aria-live="polite">
+    Showing {INITIAL_LIMIT} of {rules.length} rules from crates/live/assets/antipatterns.json
+  </p>
+
+  <div class="rules-ledger" id="rule-list">
+    {rules.map((rule, index) => {
+      const searchText = `${rule.id} ${rule.name} ${rule.description} ${rule.category}`.toLowerCase();
+      return (
+        <div
+          class="rule-row"
+          data-rule-row
+          data-category={rule.category}
+          data-search={searchText}
+          hidden={index >= INITIAL_LIMIT}
+        >
+          <div class="rule-head">
+            <div class="rule-title-group">
+              <span
+                class={`ks-dot ${rule.category === 'slop' ? 'ks-dot-gold' : 'ks-dot-patina'}`}
+                aria-hidden="true"
+              ></span>
+              <span class="rule-name">{rule.name}</span>
+              <span class={`ks-tag ${rule.category === 'slop' ? 'ks-tag-tell' : 'ks-tag-quality'}`}>
+                {rule.category === 'slop' ? 'AI tell' : 'Quality'}
+              </span>
+            </div>
+            <code class="rule-id">{rule.id}</code>
+          </div>
+          <p class="small-copy rule-desc">{rule.description}</p>
+        </div>
+      );
+    })}
+  </div>
+
+  <div class="rules-more-wrap" id="rules-more-wrap">
+    <button type="button" class="ks-button ks-button-secondary ks-button-compact" id="rules-show-all">
+      Show all {rules.length} rules
+    </button>
+  </div>
+
+  <p class="paper-well rules-empty" id="rule-empty" hidden>
+    No detector rule matched that search. Try clearing the search or switching back to All rules.
+  </p>
+</section>
+
+<style>
+  .rules-wrap {
+    margin-top: 24px;
+  }
+
+  .rules-controls {
+    display: grid;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+
+  .rules-search-box {
+    max-width: 440px;
+    display: grid;
+    gap: 6px;
+  }
+
+  .rules-label {
+    color: var(--ks-ink);
+  }
+
+  .rules-count {
+    margin-bottom: 12px;
+    color: var(--ks-patina-deep);
+  }
+
+  .rules-ledger {
+    border: 1px solid var(--ks-rule);
+    border-radius: var(--ks-radius-md);
+    background: var(--ks-paper-raised);
+    overflow: hidden;
+  }
+
+  .rule-row {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--ks-rule);
+    transition: background-color var(--ks-quick) var(--ks-ease);
+  }
+
+  .rule-row:last-child {
+    border-bottom: 0;
+  }
+
+  .rule-row:hover {
+    background: var(--ks-paper-deep);
+  }
+
+  .rule-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 14px;
+    margin-bottom: 6px;
+  }
+
+  .rule-title-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .rule-name {
+    font-weight: 600;
+    font-size: 0.9375rem;
+    color: var(--ks-ink);
+  }
+
+  .rule-id {
+    color: var(--ks-patina-deep);
+    background: var(--ks-paper-deep);
+    border: 1px solid var(--ks-rule);
+    font-size: 0.78125rem;
+  }
+
+  .rule-desc {
+    margin: 0;
+    color: var(--ks-text);
+  }
+
+  .rules-more-wrap {
+    margin-top: 14px;
+  }
+
+  .rules-empty {
+    margin-top: 12px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rule-row {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const INITIAL_LIMIT = 14;
+  const ruleButtons = document.querySelectorAll<HTMLButtonElement>('[data-rule-cat]');
+  const ruleSearch = document.getElementById('rule-search') as HTMLInputElement | null;
+  const ruleRows = document.querySelectorAll<HTMLElement>('[data-rule-row]');
+  const ruleCount = document.getElementById('rule-count');
+  const ruleEmpty = document.getElementById('rule-empty');
+  const showAllBtn = document.getElementById('rules-show-all') as HTMLButtonElement | null;
+  const showAllWrap = document.getElementById('rules-more-wrap');
+
+  let activeCat = 'all';
+  let expanded = false;
+
+  function applyRuleFilter() {
+    const query = (ruleSearch?.value || '').trim().toLowerCase();
+    const isFiltering = activeCat !== 'all' || query.length > 0 || expanded;
+    let totalMatching = 0;
+    let visible = 0;
+
+    ruleRows.forEach((row) => {
+      const catMatch = activeCat === 'all' || row.dataset.category === activeCat;
+      const textMatch = !query || (row.dataset.search || '').includes(query);
+      const match = catMatch && textMatch;
+      if (!match) {
+        row.hidden = true;
+        return;
+      }
+      totalMatching += 1;
+      const show = isFiltering || visible < INITIAL_LIMIT;
+      row.hidden = !show;
+      if (show) visible += 1;
+    });
+
+    if (ruleCount) {
+      ruleCount.textContent = `Showing ${visible} of ${totalMatching} matching rules (${ruleRows.length} total in crates/live/assets/antipatterns.json)`;
+    }
+    if (showAllWrap) {
+      showAllWrap.hidden = isFiltering || totalMatching <= INITIAL_LIMIT;
+    }
+    if (ruleEmpty) {
+      ruleEmpty.hidden = totalMatching > 0;
+    }
+  }
+
+  ruleButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeCat = btn.dataset.ruleCat || 'all';
+      ruleButtons.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      applyRuleFilter();
+    });
+  });
+
+  ruleSearch?.addEventListener('input', applyRuleFilter);
+
+  showAllBtn?.addEventListener('click', () => {
+    expanded = true;
+    applyRuleFilter();
+  });
+</script>

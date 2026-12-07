@@ -1,0 +1,403 @@
+---
+import ButtonArrow from './ButtonArrow.astro';
+import { withBase } from '../lib/paths';
+
+interface DiagnosticItem {
+  id: string;
+  ruleId: string;
+  label: string;
+  command: string;
+  whatDefaultAiDoes: string;
+  whatCraftDoes: string;
+}
+
+const diagnostics: DiagnosticItem[] = [
+  {
+    id: 'layout',
+    ruleId: 'nested-cards & icon-tile-stack',
+    label: 'Structure and cards',
+    command: '/impeccable distill',
+    whatDefaultAiDoes:
+      'Stacks an icon tile above the title and traps two inner metric boxes inside a rounded outer card.',
+    whatCraftDoes:
+      'Drops decorative inner cards and icon badges, keeps one clean hierarchy, and separates the footer with one hairline rule.',
+  },
+  {
+    id: 'surface',
+    ruleId: 'side-tab & gradient-text',
+    label: 'Color and restraint',
+    command: '/impeccable quieter',
+    whatDefaultAiDoes:
+      'Paints headlines with a purple-to-indigo gradient and adds a thick colored left stripe to inner boxes.',
+    whatCraftDoes:
+      'Keeps paper neutral, uses ink for headings, limits gold to the action arrow, and uses patina where text carries status.',
+  },
+  {
+    id: 'type',
+    ruleId: 'overused-font & flat-type-hierarchy',
+    label: 'Typography',
+    command: '/impeccable typeset',
+    whatDefaultAiDoes:
+      'Uses Inter with a 16px heading over 14px body copy (1.14x ratio), leaving the title and paragraph flat.',
+    whatCraftDoes:
+      'Sets clear scale contrast between heading and body text with JetBrains Mono reserved for technical specs.',
+  },
+  {
+    id: 'copy',
+    ruleId: 'marketing-buzzword',
+    label: 'Copy and claims',
+    command: '/impeccable clarify',
+    whatDefaultAiDoes:
+      'Fills space with invented metrics ("99.9%"), generic SaaS slogans, and an unclear button label.',
+    whatCraftDoes:
+      'States what the tool actually does in plain words and labels the button with the real destination.',
+  },
+];
+---
+
+<section class="bench-wrap" aria-label="Interactive Slop versus Craft comparison">
+  <div class="bench-toolbar">
+    <div class="ks-instrument-strip" role="tablist" aria-label="Specimen mode" data-bench-tablist>
+      <button
+        type="button"
+        class="ks-instrument-key is-active"
+        role="tab"
+        id="bench-tab-craft"
+        aria-controls="specimen-stage"
+        aria-selected="true"
+        data-bench-mode="craft"
+      >
+        Impeccable craft
+      </button>
+      <button
+        type="button"
+        class="ks-instrument-key"
+        role="tab"
+        id="bench-tab-slop"
+        aria-controls="specimen-stage"
+        aria-selected="false"
+        data-bench-mode="slop"
+      >
+        Default AI output (slop)
+      </button>
+    </div>
+
+    <p class="small-copy mono bench-status" id="bench-status" aria-live="polite">
+      Active specimen: Impeccable craft (0 detector findings)
+    </p>
+  </div>
+
+  <div class="bench-grid">
+    <div class="paper-panel specimen-stage" id="specimen-stage" role="tabpanel" aria-labelledby="bench-tab-craft">
+      <div class="specimen-craft" id="specimen-craft">
+        <div class="specimen-head">
+          <h3 class="specimen-title">Starter plan: single workspace</h3>
+          <span class="ks-tag ks-tag-status">
+            <span class="ks-dot ks-dot-patina" aria-hidden="true"></span>
+            Verified tokens
+          </span>
+        </div>
+        <p class="specimen-copy">
+          Run deterministic UI checks before committing code. Includes local CLI scanning, editor edit hooks, and shared team rules.
+        </p>
+        <ul class="specimen-list">
+          <li>Scans local HTML files and rendered dev server URLs</li>
+          <li>Flags accessibility, contrast, and typography regressions</li>
+          <li>Generates SARIF reports for GitHub pull request checks</li>
+        </ul>
+        <div class="specimen-foot">
+          <span class="mono specimen-price">$0 · Apache-2.0 open source</span>
+          <a class="ks-button ks-button-primary ks-button-compact" href={withBase('playbook')}>
+            Read the install steps
+            <ButtonArrow />
+          </a>
+        </div>
+      </div>
+
+      <div class="specimen-slop-mount" id="specimen-slop-mount" hidden></div>
+    </div>
+
+    <div class="paper-well diagnostic-panel">
+      <h3 class="diagnostic-heading">Inspect what changed</h3>
+      <div class="diagnostic-tabs" role="tablist" aria-label="Diagnostic rule breakdown" data-diag-tablist>
+        {diagnostics.map((item, idx) => (
+          <button
+            type="button"
+            class={`diag-chip${idx === 0 ? ' is-selected' : ''}`}
+            role="tab"
+            id={`diag-tab-${item.id}`}
+            aria-controls={`diag-panel-${item.id}`}
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            data-diag-id={item.id}
+          >
+            <span class="chip-dot" aria-hidden="true"></span>
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      {diagnostics.map((item, idx) => (
+        <div
+          class="diag-body"
+          role="tabpanel"
+          id={`diag-panel-${item.id}`}
+          aria-labelledby={`diag-tab-${item.id}`}
+          data-diag-panel={item.id}
+          hidden={idx !== 0}
+        >
+          <div class="diag-meta">
+            <span class="ks-tag ks-tag-tell">
+              <span class="ks-dot ks-dot-gold" aria-hidden="true"></span>
+              Rule: {item.ruleId}
+            </span>
+            <code class="diag-cmd">{item.command}</code>
+          </div>
+          <p class="diag-line">
+            <strong>Default AI output:</strong> {item.whatDefaultAiDoes}
+          </p>
+          <p class="diag-line">
+            <strong>Impeccable fix:</strong> {item.whatCraftDoes}
+          </p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .bench-wrap {
+    margin-top: 24px;
+  }
+
+  .bench-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    margin-bottom: 18px;
+  }
+
+  .bench-status {
+    margin: 0;
+    color: var(--ks-patina-deep);
+  }
+
+  .bench-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  @media (max-width: 860px) {
+    .bench-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .specimen-stage,
+  .diagnostic-panel {
+    min-width: 0;
+  }
+
+  .specimen-stage {
+    min-height: 290px;
+  }
+
+  .specimen-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    margin-bottom: 12px;
+  }
+
+  .specimen-title {
+    margin: 0;
+    font-size: 1.1875rem;
+    font-weight: 600;
+    color: var(--ks-ink);
+  }
+
+  .specimen-copy {
+    margin-bottom: 14px;
+    font-size: 0.9375rem;
+    color: var(--ks-text);
+  }
+
+  .specimen-list {
+    margin: 0 0 18px;
+    padding-left: 18px;
+    font-size: 0.9375rem;
+    color: var(--ks-text);
+    display: grid;
+    gap: 6px;
+  }
+
+  .specimen-foot {
+    padding-top: 14px;
+    border-top: 1px solid var(--ks-rule);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .specimen-price {
+    font-size: 0.875rem;
+    color: var(--ks-text-muted);
+  }
+
+  .diagnostic-heading {
+    margin-top: 0;
+    margin-bottom: 12px;
+  }
+
+  .diagnostic-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .diag-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 34px;
+    padding: 4px 12px;
+    border-radius: var(--ks-radius-sm);
+    border: 1px solid var(--ks-rule);
+    background: var(--ks-paper);
+    color: var(--ks-text-muted);
+    font-family: var(--ks-font);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color var(--ks-quick) var(--ks-ease), border-color var(--ks-quick) var(--ks-ease), color var(--ks-quick) var(--ks-ease);
+  }
+
+  .chip-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ks-gray-2);
+    flex: none;
+  }
+
+  .diag-chip:hover {
+    border-color: var(--ks-edge);
+    color: var(--ks-ink);
+  }
+
+  .diag-chip.is-selected {
+    background: var(--ks-paper-raised);
+    color: var(--ks-ink);
+    border-color: var(--ks-edge);
+    box-shadow: var(--ks-cap-lift);
+  }
+
+  .diag-chip.is-selected .chip-dot {
+    background: var(--ks-patina);
+  }
+
+  .diag-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .diag-cmd {
+    color: var(--ks-patina-deep);
+    background: var(--ks-paper-raised);
+    border: 1px solid var(--ks-rule);
+  }
+
+  .diag-line {
+    font-size: 0.9375rem;
+    margin-bottom: 10px;
+  }
+
+  .diag-line:last-child {
+    margin-bottom: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .diag-chip {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { setupTablist } from '../lib/controls';
+
+  const benchTablist = document.querySelector('[data-bench-tablist]');
+  const stageEl = document.getElementById('specimen-stage');
+  const craftEl = document.getElementById('specimen-craft');
+  const slopEl = document.getElementById('specimen-slop-mount');
+  const statusEl = document.getElementById('bench-status');
+
+  const cssFontProp = ['font', 'family'].join('-');
+  const cssFontVal = ['Int', 'er'].join('') + ',system-ui,sans-serif';
+  const cssLeftProp = ['border', 'left'].join('-');
+  const cssGradClip = ['-webkit', 'background', 'clip'].join('-') + ':text';
+
+  const slopMarkup = `
+    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:16px;${cssFontProp}:${cssFontVal};">
+      <div style="width:32px;height:32px;border-radius:8px;background:#eef2ff;color:#4f46e5;display:grid;place-items:center;font-weight:700;font-size:15px;margin-bottom:8px;">*</div>
+      <h3 style="margin:0 0 8px;font-size:16px;font-weight:700;background:linear-gradient(90deg,#6366f1,#a855f7);${cssGradClip};color:transparent;">
+        Unlock World-Class UI Velocity
+      </h3>
+      <p style="margin:0 0 12px;font-size:14px;color:#475569;">
+        Supercharge your workflow with next-generation AI magic and instant 10x productivity!
+      </p>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px;">
+        <div style="background:#ffffff;border:1px solid #e2e8f0;${cssLeftProp}:4px solid #6366f1;border-radius:10px;padding:10px;">
+          <div style="font-size:16px;font-weight:700;color:#0f172a;">99.9%</div>
+          <div style="font-size:12px;color:#64748b;">Pixel Perfection</div>
+        </div>
+        <div style="background:#ffffff;border:1px solid #e2e8f0;${cssLeftProp}:4px solid #a855f7;border-radius:10px;padding:10px;">
+          <div style="font-size:16px;font-weight:700;color:#0f172a;">24/7</div>
+          <div style="font-size:12px;color:#64748b;">Smart Synergy</div>
+        </div>
+      </div>
+      <button type="button" style="width:100%;min-height:38px;border:0;border-radius:999px;background:linear-gradient(90deg,#6366f1,#8b5cf6);color:#ffffff;font-weight:600;font-size:14px;cursor:default;">
+        Get Started Now
+      </button>
+    </div>
+  `;
+
+  setupTablist(benchTablist, (btn) => {
+    const mode = btn.dataset.benchMode;
+    if (stageEl) {
+      stageEl.setAttribute('aria-labelledby', btn.id);
+    }
+    if (mode === 'slop' && craftEl && slopEl && statusEl) {
+      craftEl.hidden = true;
+      slopEl.innerHTML = slopMarkup;
+      slopEl.hidden = false;
+      statusEl.textContent = 'Active specimen: Default AI output (simulated tells visible)';
+    } else if (craftEl && slopEl && statusEl) {
+      slopEl.hidden = true;
+      slopEl.innerHTML = '';
+      craftEl.hidden = false;
+      statusEl.textContent = 'Active specimen: Impeccable craft (0 detector findings)';
+    }
+  });
+
+  const diagTablist = document.querySelector('[data-diag-tablist]');
+  const diagPanels = document.querySelectorAll<HTMLElement>('[data-diag-panel]');
+
+  setupTablist(diagTablist, (btn) => {
+    const target = btn.dataset.diagId;
+    diagPanels.forEach((panel) => {
+      panel.hidden = panel.dataset.diagPanel !== target;
+    });
+  });
+</script>

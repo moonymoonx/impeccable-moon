@@ -1,0 +1,204 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArchitectureMap from '../components/ArchitectureMap.astro';
+import ContextBudgetMeter from '../components/ContextBudgetMeter.astro';
+import SkillXRay from '../components/SkillXRay.astro';
+import FilePeek from '../components/FilePeek.astro';
+import { loadRepoSnapshot, type ProviderEntry } from '../data/repo';
+
+const repo = await loadRepoSnapshot();
+const featuredProviders = repo.providers.slice(0, 10);
+const remainingProviders = repo.providers.slice(10);
+
+const sections = [
+  { id: 'three-layers', label: 'Three layers' },
+  { id: 'context-budget', label: 'Measured context budget' },
+  { id: 'source-xray', label: 'Source X-ray' },
+  { id: 'harness-builds', label: `${repo.counts.providers} AI tool builds` },
+  { id: 'glossary', label: 'Plain-language glossary' },
+];
+
+function describeEmittedFrontmatter(provider: ProviderEntry): string {
+  const fields = ['name', 'description'];
+  if (provider.includeVersion && !provider.versionInMetadata) {
+    fields.push('version');
+  }
+  for (const field of provider.frontmatterFields) {
+    if (!fields.includes(field)) {
+      fields.push(field);
+    }
+  }
+  if (provider.includeVersion && provider.versionInMetadata) {
+    fields.push('metadata.version');
+  }
+  return fields.join(', ');
+}
+---
+
+<BaseLayout
+  title="Anatomy: How Impeccable Is Built | Impeccable Field Guide"
+  description={`Inside Impeccable's three-layer architecture: modular Markdown playbooks, a ${repo.counts.providers}-tool compiler, and a Rust/WASM engine.`}
+  currentPath="anatomy"
+  chapterLabel="Chapter 1 of 3"
+  readingTime="5 min read"
+  sections={sections}
+  prev={{ href: '', label: 'Overview: What and why' }}
+  next={{ href: 'playbook', label: 'Chapter 2: How to use Impeccable' }}
+>
+  <section class="hero-band">
+    <h1>Inside Impeccable's three-layer architecture</h1>
+    <p class="lead">
+      Many starter skills are one long text prompt pasted into a single Markdown file. Impeccable works reliably across {repo.counts.providers} AI coding tools because it separates instructions, tool compilation, and mechanical checks into three distinct layers.
+    </p>
+  </section>
+
+  <section class="section-band" id="three-layers">
+    <h2>Interactive map: three layers working together</h2>
+    <p>
+      Click any button on the instrument strip or click a box inside the diagram to inspect the plain-English analogy, the real repository files, and why each layer prevents common AI failures.
+    </p>
+    <ArchitectureMap layers={repo.layers} counts={repo.counts} />
+  </section>
+
+  <section class="section-band" id="context-budget">
+    <h2>Measured context budget: why splitting files matters</h2>
+    <p>
+      Every kilobyte loaded upfront competes with your project code inside the model's context window. Pick a command below to compare real file sizes measured directly from <code>skill/</code> during this site's build.
+    </p>
+    <ContextBudgetMeter samples={repo.contextSamples} />
+  </section>
+
+  <section class="section-band" id="source-xray">
+    <h2>Source X-ray: inside skill/SKILL.src.md</h2>
+    <p>
+      Here is the actual {repo.skillLines.length}-line source router checked into this repository. Click any zone button or click a line directly inside the file to inspect why Impeccable writes it that way and what pattern you can copy.
+    </p>
+    <SkillXRay lines={repo.skillLines} zones={repo.xrayZones} />
+  </section>
+
+  <section class="section-band" id="harness-builds">
+    <h2>How one source builds for {repo.counts.providers} AI coding tools</h2>
+    <p>
+      Claude Code, Cursor, Gemini CLI, Grok Build, Codex, and Google Antigravity read skills from different directories and support different YAML header fields. Instead of maintaining {repo.counts.providers} copies by hand, <code>scripts/build.js</code> compiles <code>skill/</code> into every native format automatically.
+    </p>
+
+    <div class="provider-table-wrap">
+      <table class="provider-table">
+        <thead>
+          <tr>
+            <th scope="col">AI coding tool</th>
+            <th scope="col">Folder</th>
+            <th scope="col">Hook support</th>
+            <th scope="col">Frontmatter fields emitted</th>
+          </tr>
+        </thead>
+        <tbody>
+          {featuredProviders.map((p) => (
+            <tr>
+              <td><strong>{p.displayName}</strong></td>
+              <td><code>{p.configDir}/</code></td>
+              <td>{p.emitHooks ? <span class="mono patina-text">{p.emitHooks}</span> : <span class="muted">Skills only</span>}</td>
+              <td class="mono small-copy">{describeEmittedFrontmatter(p)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <FilePeek
+      filePath={`scripts/lib/transformers/providers.js (all ${repo.counts.providers} tools)`}
+      note={`Beyond the first 10 above, scripts/lib/transformers/providers.js compiles ${remainingProviders.length} more AI coding tools: ${remainingProviders.map((p) => p.displayName).join(', ')}. Every build originates from skill/.`}
+      code={repo.providers.map((p) => `${p.displayName.padEnd(18)} -> ${p.configDir}/ (${describeEmittedFrontmatter(p)})`).join('\n')}
+    />
+  </section>
+
+  <section class="section-band" id="glossary">
+    <h2>Technical terms explained in plain language</h2>
+    <p>
+      If you mostly prompt AI tools rather than write backend systems every day, these six terms explain nearly every engineering idea inside this repository.
+    </p>
+
+    <dl class="glossary-grid">
+      {repo.glossary.map((item) => (
+        <div class="paper-panel glossary-item">
+          <dt class="glossary-term">{item.term}</dt>
+          <dd class="glossary-def">
+            <p>{item.plainMeaning}</p>
+            <p class="small-copy mono glossary-where">In this repo: {item.inImpeccable}</p>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+</BaseLayout>
+
+<style>
+  .provider-table-wrap {
+    margin-top: 20px;
+    overflow-x: auto;
+  }
+
+  .provider-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.875rem;
+    background: var(--ks-paper-raised);
+    border-top: 1px solid var(--ks-rule);
+  }
+
+  .provider-table th,
+  .provider-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--ks-rule);
+    vertical-align: top;
+  }
+
+  .provider-table th {
+    font-family: var(--ks-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ks-text-muted);
+    background: var(--ks-paper-deep);
+  }
+
+  .patina-text {
+    color: var(--ks-patina-deep);
+    font-weight: 600;
+  }
+
+  .glossary-grid {
+    margin: 22px 0 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  @media (max-width: 780px) {
+    .glossary-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .glossary-item {
+    min-width: 0;
+    display: grid;
+    gap: 8px;
+    align-content: start;
+  }
+
+  .glossary-term {
+    font-weight: 600;
+    font-size: 1.0625rem;
+    color: var(--ks-ink);
+  }
+
+  .glossary-def {
+    margin: 0;
+  }
+
+  .glossary-where {
+    margin: 0;
+    color: var(--ks-patina-deep);
+  }
+</style>

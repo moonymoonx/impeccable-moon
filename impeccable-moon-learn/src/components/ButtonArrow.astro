@@ -1,0 +1,12 @@
+---
+export interface Props {
+  down?: boolean;
+}
+const { down = false } = Astro.props;
+---
+
+<span class={`ks-button-arrow${down ? ' is-down' : ''}`} aria-hidden="true">
+  <svg viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M0 5C5 5 9 5 14 5M10 1L14 5L10 9" />
+  </svg>
+</span>

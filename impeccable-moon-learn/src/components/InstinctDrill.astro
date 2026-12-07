@@ -1,0 +1,268 @@
+---
+import type { InstinctDrill } from '../data/repo';
+
+export interface Props {
+  drills: InstinctDrill[];
+}
+
+const { drills } = Astro.props;
+---
+
+<section class="drill-wrap" aria-label="Test your command instinct">
+  <div class="drill-topbar">
+    <div class="ks-instrument-strip" role="tablist" aria-label="Select practice scenario" data-drill-tablist>
+      {drills.map((drill, idx) => (
+        <button
+          type="button"
+          class={`ks-instrument-key${idx === 0 ? ' is-active' : ''}`}
+          role="tab"
+          id={`drill-tab-${drill.id}`}
+          aria-controls={`drill-panel-${drill.id}`}
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          data-drill-index={idx}
+        >
+          Scenario {idx + 1}
+        </button>
+      ))}
+    </div>
+
+    <p class="small-copy mono drill-score" id="drill-score" aria-live="polite">
+      Matched: 0 of {drills.length}
+    </p>
+  </div>
+
+  {drills.map((drill, idx) => (
+    <article
+      class="paper-panel drill-panel"
+      role="tabpanel"
+      id={`drill-panel-${drill.id}`}
+      aria-labelledby={`drill-tab-${drill.id}`}
+      data-drill-panel={idx}
+      data-answer={drill.answer}
+      data-example={drill.examplePrompt}
+      hidden={idx !== 0}
+    >
+      <p class="drill-scenario">{drill.scenario}</p>
+
+      <div class="drill-options" role="group" aria-label={`Command choices for scenario ${idx + 1}`}>
+        {drill.options.map((opt) => (
+          <button
+            type="button"
+            class="drill-option"
+            data-option-id={opt.id}
+            data-option-note={opt.note}
+          >
+            <span class="option-dot" aria-hidden="true"></span>
+            <code class="option-cmd">{opt.command}</code>
+          </button>
+        ))}
+      </div>
+
+      <div class="drill-feedback" data-drill-feedback hidden aria-live="polite">
+        <p class="feedback-line" data-feedback-text></p>
+        <div class="feedback-actions">
+          <p class="small-copy mono feedback-example" data-feedback-example hidden>
+            Prompt: <code>{drill.examplePrompt}</code>
+          </p>
+          {idx < drills.length - 1 && (
+            <button
+              type="button"
+              class="ks-button ks-button-secondary ks-button-compact"
+              data-next-scenario={idx + 1}
+            >
+              Next scenario
+            </button>
+          )}
+        </div>
+      </div>
+    </article>
+  ))}
+</section>
+
+<style>
+  .drill-wrap {
+    margin-top: 24px;
+    display: grid;
+    gap: 16px;
+  }
+
+  .drill-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+  }
+
+  .drill-score {
+    margin: 0;
+    color: var(--ks-patina-deep);
+    font-weight: 600;
+  }
+
+  .drill-panel {
+    display: grid;
+    gap: 16px;
+  }
+
+  .drill-panel[hidden] {
+    display: none;
+  }
+
+  .drill-scenario {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--ks-ink);
+  }
+
+  .drill-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .drill-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 6px 14px;
+    border-radius: var(--ks-radius-sm);
+    border: 1px solid var(--ks-edge);
+    background: var(--ks-paper);
+    cursor: pointer;
+    transition: border-color var(--ks-quick) var(--ks-ease), background-color var(--ks-quick) var(--ks-ease);
+  }
+
+  .drill-option:hover {
+    border-color: var(--ks-ink);
+    background: var(--ks-paper-raised);
+  }
+
+  .drill-option.is-correct {
+    border-color: var(--ks-patina-deep);
+    background: var(--ks-paper-raised);
+    box-shadow: var(--ks-cap-lift);
+  }
+
+  .drill-option.is-wrong {
+    border-color: var(--ks-vermilion);
+    background: var(--ks-paper-raised);
+  }
+
+  .option-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ks-gray-2);
+    flex: none;
+  }
+
+  .drill-option.is-correct .option-dot {
+    background: var(--ks-patina);
+  }
+
+  .drill-option.is-wrong .option-dot {
+    background: var(--ks-vermilion);
+  }
+
+  .option-cmd {
+    background: transparent;
+    padding: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .drill-feedback {
+    display: grid;
+    gap: 10px;
+    padding-top: 14px;
+    border-top: 1px solid var(--ks-rule);
+  }
+
+  .drill-feedback[hidden],
+  .feedback-example[hidden] {
+    display: none;
+  }
+
+  .feedback-line {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--ks-ink);
+  }
+
+  .feedback-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+  }
+
+  .feedback-example {
+    margin: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .drill-option {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { setupTablist } from '../lib/controls';
+
+  const tablist = document.querySelector('[data-drill-tablist]');
+  const panels = document.querySelectorAll<HTMLElement>('[data-drill-panel]');
+  const scoreEl = document.getElementById('drill-score');
+  const solved = new Set<string>();
+
+  const showScenario = (index: number) => {
+    const targetBtn = tablist?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[index];
+    targetBtn?.click();
+    targetBtn?.focus();
+  };
+
+  setupTablist(tablist, (btn) => {
+    const idx = btn.dataset.drillIndex;
+    panels.forEach((panel) => {
+      panel.hidden = panel.dataset.drillPanel !== idx;
+    });
+  });
+
+  panels.forEach((panel) => {
+    const answer = panel.dataset.answer || '';
+    const panelId = panel.dataset.drillPanel || '';
+    const optionBtns = panel.querySelectorAll<HTMLButtonElement>('[data-option-id]');
+    const feedbackBox = panel.querySelector<HTMLElement>('[data-drill-feedback]');
+    const feedbackText = panel.querySelector<HTMLElement>('[data-feedback-text]');
+    const feedbackExample = panel.querySelector<HTMLElement>('[data-feedback-example]');
+    const nextBtn = panel.querySelector<HTMLButtonElement>('[data-next-scenario]');
+
+    optionBtns.forEach((optBtn) => {
+      optBtn.addEventListener('click', () => {
+        const picked = optBtn.dataset.optionId || '';
+        const isCorrect = picked === answer;
+        optionBtns.forEach((b) => {
+          b.classList.remove('is-correct', 'is-wrong');
+        });
+        optBtn.classList.add(isCorrect ? 'is-correct' : 'is-wrong');
+
+        if (feedbackText) feedbackText.textContent = optBtn.dataset.optionNote || '';
+        if (feedbackExample) feedbackExample.hidden = !isCorrect;
+        if (feedbackBox) feedbackBox.hidden = false;
+
+        if (isCorrect) {
+          solved.add(panelId);
+          if (scoreEl) scoreEl.textContent = `Matched: ${solved.size} of ${panels.length}`;
+        }
+      });
+    });
+
+    nextBtn?.addEventListener('click', () => {
+      const nextIdx = Number(nextBtn.dataset.nextScenario);
+      if (!Number.isNaN(nextIdx)) showScenario(nextIdx);
+    });
+  });
+</script>

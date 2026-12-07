@@ -1,0 +1,404 @@
+---
+import type { SkillArchetype } from '../data/repo';
+import ButtonArrow from './ButtonArrow.astro';
+
+export interface Props {
+  archetypes: SkillArchetype[];
+}
+
+const { archetypes } = Astro.props;
+const defaultArchetype = archetypes[0];
+---
+
+<section class="workbench" aria-label="Interactive skill architecture prompt builder">
+  <div class="workbench-top">
+    <div class="ks-instrument-strip" role="tablist" aria-label="Skill archetype preset" data-arch-tablist>
+      {archetypes.map((arch, idx) => (
+        <button
+          type="button"
+          class={`ks-instrument-key${idx === 0 ? ' is-active' : ''}`}
+          role="tab"
+          id={`arch-preset-${arch.id}`}
+          aria-controls="builder-tabpanel"
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          data-arch-id={arch.id}
+        >
+          {arch.label}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <div class="workbench-grid" id="builder-tabpanel" role="tabpanel" aria-labelledby={`arch-preset-${defaultArchetype.id}`}>
+    <form class="paper-panel builder-form" id="skill-builder-form" onsubmit="return false;">
+      <h3 class="form-title">Configure your skill architecture</h3>
+
+      <div class="field-group">
+        <label class="field-label" for="builder-name">Skill name (kebab-case)</label>
+        <input
+          id="builder-name"
+          class="ks-input mono"
+          type="text"
+          value={defaultArchetype.defaultName}
+          placeholder="my-custom-skill"
+        />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="builder-goal">What job should this skill do?</label>
+        <input
+          id="builder-goal"
+          class="ks-input"
+          type="text"
+          value={defaultArchetype.defaultGoal}
+          placeholder="Describe what this skill should accomplish"
+        />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="builder-harness">Which AI tool will build and run it?</label>
+        <select id="builder-harness" class="ks-select">
+          <option value="universal">Shared Agent Skills (.agents/skills/ for Codex, Gemini CLI, Cursor)</option>
+          <option value="claude">Claude Code (.claude/skills/)</option>
+          <option value="gemini-cli">Gemini CLI (.gemini/skills/)</option>
+          <option value="antigravity">Google Antigravity (.agent/skills/)</option>
+          <option value="grok">Grok Build (.grok/skills/)</option>
+          <option value="cursor">Cursor (.cursor/skills/)</option>
+        </select>
+      </div>
+
+      <fieldset class="module-fieldset">
+        <legend class="field-label">Impeccable patterns to include</legend>
+
+        <label class="ks-checkbox">
+          <input type="checkbox" id="mod-playbooks" checked />
+          <span>Split instructions into on-demand <code>reference/*.md</code> playbooks</span>
+        </label>
+
+        <label class="ks-checkbox">
+          <input type="checkbox" id="mod-memory" checked />
+          <span>Add an <code>init</code> command that saves durable memory in <code>CONTEXT.md</code></span>
+        </label>
+
+        <label class="ks-checkbox">
+          <input type="checkbox" id="mod-bans" checked />
+          <span>Include an explicit anti-pattern ban list (things the AI must refuse)</span>
+        </label>
+
+        <label class="ks-checkbox">
+          <input type="checkbox" id="mod-script" checked />
+          <span>Move objective pass/fail checks into a small deterministic script</span>
+        </label>
+
+        <label class="ks-checkbox">
+          <input type="checkbox" id="mod-verify" checked />
+          <span>Require verifying the real output artifact before declaring done</span>
+        </label>
+      </fieldset>
+    </form>
+
+    <div class="builder-output-col">
+      <div class="paper-well tree-box">
+        <div class="output-head">
+          <h3 class="output-title">Generated folder blueprint</h3>
+          <span class="mono small-copy" id="tree-target" aria-live="polite">.agents/skills/</span>
+        </div>
+        <pre><code id="builder-tree"></code></pre>
+      </div>
+
+      <div class="paper-panel prompt-box">
+        <div class="output-head">
+          <h3 class="output-title">Prompt to paste into Claude, Gemini, or Grok</h3>
+          <button
+            type="button"
+            class="ks-button ks-button-primary ks-button-compact"
+            id="copy-builder-prompt"
+          >
+            <span data-copy-label>Copy prompt</span>
+            <ButtonArrow />
+          </button>
+        </div>
+        <pre class="prompt-pre"><code id="builder-prompt"></code></pre>
+        <p class="small-copy mono builder-summary" id="builder-summary" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script type="application/json" id="archetypes-data" set:html={JSON.stringify(archetypes)}></script>
+
+<style>
+  .workbench {
+    margin-top: 24px;
+    display: grid;
+    gap: 18px;
+  }
+
+  .workbench-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .workbench-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .builder-form {
+    min-width: 0;
+    display: grid;
+    gap: 16px;
+  }
+
+  .form-title {
+    margin: 0;
+  }
+
+  .field-group {
+    display: grid;
+    gap: 6px;
+  }
+
+  .field-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ks-ink);
+  }
+
+  .module-fieldset {
+    border: 0;
+    margin: 4px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+
+  .module-fieldset legend {
+    margin-bottom: 4px;
+  }
+
+  .builder-output-col,
+  .tree-box,
+  .prompt-box {
+    min-width: 0;
+  }
+
+  .builder-output-col {
+    display: grid;
+    gap: 16px;
+  }
+
+  .output-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 12px;
+    margin-bottom: 10px;
+  }
+
+  .output-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .prompt-pre {
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 440px;
+  }
+
+  .builder-summary {
+    margin: 12px 0 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--ks-rule);
+    color: var(--ks-patina-deep);
+  }
+</style>
+
+<script>
+  import { bindCopyButton, setupTablist } from '../lib/controls';
+
+  interface Archetype {
+    id: string;
+    label: string;
+    defaultName: string;
+    defaultGoal: string;
+    playbooks: string[];
+    antiPatterns: string[];
+    checkIdea: string;
+  }
+
+  const rawData = document.getElementById('archetypes-data')?.textContent || '[]';
+  const archetypes: Archetype[] = JSON.parse(rawData);
+
+  const archTablist = document.querySelector('[data-arch-tablist]');
+  const builderPanel = document.getElementById('builder-tabpanel');
+  const nameInput = document.getElementById('builder-name') as HTMLInputElement | null;
+  const goalInput = document.getElementById('builder-goal') as HTMLInputElement | null;
+  const harnessSelect = document.getElementById('builder-harness') as HTMLSelectElement | null;
+
+  const modPlaybooks = document.getElementById('mod-playbooks') as HTMLInputElement | null;
+  const modMemory = document.getElementById('mod-memory') as HTMLInputElement | null;
+  const modBans = document.getElementById('mod-bans') as HTMLInputElement | null;
+  const modScript = document.getElementById('mod-script') as HTMLInputElement | null;
+  const modVerify = document.getElementById('mod-verify') as HTMLInputElement | null;
+
+  const treeTarget = document.getElementById('tree-target');
+  const treeCode = document.getElementById('builder-tree');
+  const promptCode = document.getElementById('builder-prompt');
+  const summaryEl = document.getElementById('builder-summary');
+  const copyBtn = document.getElementById('copy-builder-prompt') as HTMLButtonElement | null;
+
+  const harnessPaths: Record<string, { folder: string; label: string }> = {
+    universal: {
+      folder: '.agents/skills/',
+      label: 'the shared .agents/skills/ standard (Codex, Gemini CLI, Cursor; copy to .claude/skills/ for Claude Code)',
+    },
+    claude: { folder: '.claude/skills/', label: 'Claude Code' },
+    'gemini-cli': { folder: '.gemini/skills/', label: 'Gemini CLI' },
+    antigravity: { folder: '.agent/skills/', label: 'Google Antigravity' },
+    grok: { folder: '.grok/skills/', label: 'Grok Build' },
+    cursor: { folder: '.cursor/skills/', label: 'Cursor' },
+  };
+
+  let currentArch = archetypes[0];
+
+  function cleanSkillName(raw: string): string {
+    const cleaned = raw
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9-]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    return cleaned || 'my-custom-skill';
+  }
+
+  function renderWorkbench() {
+    if (!currentArch) return;
+    const rawName = nameInput ? nameInput.value : currentArch.defaultName;
+    const skillName = cleanSkillName(rawName);
+    const rawGoal = goalInput ? goalInput.value.trim() : currentArch.defaultGoal;
+    const goal = rawGoal || 'Describe what this skill should accomplish.';
+    const harnessKey = harnessSelect?.value || 'universal';
+    const harness = harnessPaths[harnessKey] || harnessPaths.universal;
+
+    const usePlaybooks = Boolean(modPlaybooks?.checked);
+    const useMemory = Boolean(modMemory?.checked);
+    const useBans = Boolean(modBans?.checked);
+    const useScript = Boolean(modScript?.checked);
+    const useVerify = Boolean(modVerify?.checked);
+
+    if (treeTarget) {
+      treeTarget.textContent = `${harness.folder}${skillName}/`;
+    }
+
+    const floorPath = usePlaybooks ? 'reference/quality-floor.md' : 'quality-floor.md';
+    const treeLines: string[] = [
+      `${harness.folder}${skillName}/`,
+      '  SKILL.md                 # compact router (< 100 lines)',
+    ];
+    let fileCount = 1;
+    if (usePlaybooks) {
+      treeLines.push('  reference/               # loaded only when that verb runs');
+      currentArch.playbooks.forEach((pb) => {
+        treeLines.push(`    ${pb}`);
+        fileCount += 1;
+      });
+      if (useBans) {
+        treeLines.push('    quality-floor.md       # anti-patterns to refuse before editing');
+        fileCount += 1;
+      }
+    } else if (useBans) {
+      treeLines.push('  quality-floor.md         # anti-patterns to refuse before editing');
+      fileCount += 1;
+    }
+    if (useScript) {
+      treeLines.push(`  ${currentArch.checkIdea}`);
+      fileCount += 1;
+    }
+    if (useMemory) {
+      treeLines.push('CONTEXT.md                 # saved per-project truth from init');
+      fileCount += 1;
+    }
+
+    if (treeCode) {
+      treeCode.textContent = treeLines.join('\n');
+    }
+
+    const requirements: string[] = [
+      `1. Keep SKILL.md under 90 lines as a fast router. Write YAML frontmatter with name: "${skillName}", a "Use when..." trigger description, and explicit non-goals so it does not fire on unrelated tasks.`,
+    ];
+
+    if (usePlaybooks) {
+      requirements.push(
+        `2. Use progressive disclosure: split detailed steps into focused files under reference/ (${currentArch.playbooks.join(', ')}) so the model only reads the playbook for the active subcommand.`,
+      );
+    }
+    if (useMemory) {
+      requirements.push(
+        `${requirements.length + 1}. Include an init flow that interviews the user once and saves project truth in CONTEXT.md so future runs never re-ask the same questions.`,
+      );
+    }
+    if (useBans) {
+      requirements.push(
+        `${requirements.length + 1}. Add a short anti-pattern ban list in ${floorPath} refusing: ${currentArch.antiPatterns.join(', ')}.`,
+      );
+    }
+    if (useScript) {
+      requirements.push(
+        `${requirements.length + 1}. Write ${currentArch.checkIdea} so mechanical checks run deterministically in code instead of relying on prose reminders.`,
+      );
+    }
+    if (useVerify) {
+      requirements.push(
+        `${requirements.length + 1}. End every playbook with an explicit verification step against the real output artifact before declaring the task complete.`,
+      );
+    }
+
+    const promptText = [
+      `Build a modular agent skill named "${skillName}" targeting ${harness.label}.`,
+      `Goal: ${goal}`,
+      '',
+      'Follow the architecture pattern from Impeccable:',
+      ...requirements,
+      '',
+      'Deliverables:',
+      `- Create every file cleanly under ${harness.folder}${skillName}/`,
+      '- Keep prose in plain, active sentences with concrete checks.',
+      '- After creating the files, validate the YAML frontmatter and run a dry run on one sample request.',
+    ].join('\n');
+
+    if (promptCode) {
+      promptCode.textContent = promptText;
+    }
+
+    if (summaryEl) {
+      summaryEl.textContent = `${fileCount} files planned · router < 90 lines · progressive disclosure ${usePlaybooks ? 'on' : 'off'} · deterministic script ${useScript ? 'on' : 'off'}`;
+    }
+  }
+
+  setupTablist(archTablist, (btn) => {
+    const found = archetypes.find((a) => a.id === btn.dataset.archId);
+    if (!found) return;
+    currentArch = found;
+    if (nameInput) nameInput.value = found.defaultName;
+    if (goalInput) goalInput.value = found.defaultGoal;
+    if (builderPanel) builderPanel.setAttribute('aria-labelledby', btn.id);
+    renderWorkbench();
+  });
+
+  [nameInput, goalInput, harnessSelect, modPlaybooks, modMemory, modBans, modScript, modVerify].forEach((el) => {
+    el?.addEventListener('input', renderWorkbench);
+    el?.addEventListener('change', renderWorkbench);
+  });
+
+  if (copyBtn) {
+    bindCopyButton(copyBtn, () => promptCode?.textContent || '', 'Copy prompt');
+  }
+
+  renderWorkbench();
+</script>

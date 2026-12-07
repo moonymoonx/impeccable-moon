@@ -1,0 +1,248 @@
+---
+import type { CommandCategory, CommandEntry } from '../data/repo';
+
+export interface Props {
+  commands: CommandEntry[];
+}
+
+const { commands } = Astro.props;
+
+const filters: { id: 'all' | CommandCategory; label: string; count: number }[] = [
+  { id: 'all', label: 'All', count: commands.length },
+  { id: 'steer', label: 'Steer', count: commands.filter((c) => c.category === 'steer').length },
+  { id: 'review', label: 'Review', count: commands.filter((c) => c.category === 'review').length },
+  { id: 'finish', label: 'Finish', count: commands.filter((c) => c.category === 'finish').length },
+  { id: 'live', label: 'Iterate live', count: commands.filter((c) => c.category === 'live').length },
+  { id: 'setup', label: 'Plan & setup', count: commands.filter((c) => c.category === 'setup').length },
+];
+---
+
+<section class="finder-wrap" aria-label="Interactive command finder">
+  <div class="finder-controls">
+    <div class="ks-instrument-strip" role="group" aria-label="Filter commands by stage">
+      {filters.map((filter, idx) => (
+        <button
+          type="button"
+          class={`ks-instrument-key${idx === 0 ? ' is-active' : ''}`}
+          aria-pressed={idx === 0 ? 'true' : 'false'}
+          data-cmd-cat={filter.id}
+        >
+          {filter.label} ({filter.count})
+        </button>
+      ))}
+    </div>
+
+    <div class="finder-search-box">
+      <label class="small-copy mono finder-label" for="command-search">
+        Search by symptom or command
+      </label>
+      <input
+        id="command-search"
+        class="ks-input"
+        type="search"
+        placeholder="Try: bland, fonts, mobile, copy, slow, init"
+      />
+    </div>
+  </div>
+
+  <p class="small-copy mono finder-count" id="command-count" aria-live="polite">
+    Showing {commands.length} of {commands.length} commands from skill/scripts/command-metadata.json
+  </p>
+
+  <div class="finding-ledger" id="command-list">
+    {commands.map((cmd) => {
+      const searchText = [cmd.id, cmd.description, cmd.categoryLabel, ...cmd.symptoms].join(' ').toLowerCase();
+      return (
+        <article
+          class="finding-row"
+          data-cmd-row
+          data-category={cmd.category}
+          data-search={searchText}
+        >
+          <div class="finding-top">
+            <div class="finding-id-group">
+              <h3 class="finding-name">{cmd.id}</h3>
+              <span class="ks-tag ks-tag-quality">{cmd.categoryLabel}</span>
+              {cmd.deprecated && <span class="ks-tag ks-tag-tell">Deprecated alias</span>}
+            </div>
+            <span class="mono finding-ref">{cmd.referencePath}</span>
+          </div>
+
+          <p class="finding-desc">{cmd.description}</p>
+
+          <div class="finding-bottom">
+            <div class="finding-example">
+              <span class="small-copy mono muted">Example:</span>
+              <code>{cmd.examplePrompt}</code>
+            </div>
+            <button
+              type="button"
+              class="ks-button ks-button-secondary ks-button-compact"
+              data-copy-text={cmd.examplePrompt}
+            >
+              <span data-copy-label>Copy prompt</span>
+            </button>
+          </div>
+        </article>
+      );
+    })}
+  </div>
+
+  <p class="paper-well finder-empty" id="command-empty" hidden>
+    No command matches that phrase. Try a broader symptom like <code>fonts</code>, <code>spacing</code>, <code>copy</code>, or <code>mobile</code>.
+  </p>
+</section>
+
+<style>
+  .finder-wrap {
+    margin-top: 24px;
+  }
+
+  .finder-controls {
+    display: grid;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+
+  .finder-search-box {
+    max-width: 440px;
+    display: grid;
+    gap: 6px;
+  }
+
+  .finder-label {
+    color: var(--ks-ink);
+  }
+
+  .finder-count {
+    margin-bottom: 12px;
+    color: var(--ks-patina-deep);
+  }
+
+  .finding-ledger {
+    border-top: 1px solid var(--ks-rule);
+    background: var(--ks-paper-raised);
+    border-left: 1px solid var(--ks-rule);
+    border-right: 1px solid var(--ks-rule);
+    border-radius: var(--ks-radius-md);
+  }
+
+  .finding-row {
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--ks-rule);
+    transition: background-color var(--ks-quick) var(--ks-ease);
+  }
+
+  .finding-row:hover {
+    background: var(--ks-paper-deep);
+  }
+
+  .finding-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px 16px;
+    margin-bottom: 8px;
+  }
+
+  .finding-id-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .finding-name {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: var(--ks-ink);
+  }
+
+  .finding-ref {
+    font-size: 0.8125rem;
+    color: var(--ks-patina-deep);
+  }
+
+  .finding-desc {
+    margin-bottom: 12px;
+    font-size: 0.9375rem;
+    color: var(--ks-text);
+  }
+
+  .finding-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+  }
+
+  .finding-example {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .finder-empty {
+    margin-top: 12px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .finding-row {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { bindCopyButton } from '../lib/controls';
+
+  const cmdButtons = document.querySelectorAll<HTMLButtonElement>('[data-cmd-cat]');
+  const cmdSearch = document.getElementById('command-search') as HTMLInputElement | null;
+  const cmdRows = document.querySelectorAll<HTMLElement>('[data-cmd-row]');
+  const cmdCount = document.getElementById('command-count');
+  const cmdEmpty = document.getElementById('command-empty');
+
+  let activeCat = 'all';
+
+  function applyCommandFilter() {
+    const query = (cmdSearch?.value || '').trim().toLowerCase();
+    let visible = 0;
+
+    cmdRows.forEach((row) => {
+      const catMatch = activeCat === 'all' || row.dataset.category === activeCat;
+      const textMatch = !query || (row.dataset.search || '').includes(query);
+      const show = catMatch && textMatch;
+      row.hidden = !show;
+      if (show) visible += 1;
+    });
+
+    if (cmdCount) {
+      cmdCount.textContent = `Showing ${visible} of ${cmdRows.length} commands from skill/scripts/command-metadata.json`;
+    }
+    if (cmdEmpty) {
+      cmdEmpty.hidden = visible > 0;
+    }
+  }
+
+  cmdButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeCat = btn.dataset.cmdCat || 'all';
+      cmdButtons.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      applyCommandFilter();
+    });
+  });
+
+  cmdSearch?.addEventListener('input', applyCommandFilter);
+
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-text]').forEach((btn) => {
+    bindCopyButton(btn, () => btn.dataset.copyText || '', 'Copy prompt');
+  });
+</script>

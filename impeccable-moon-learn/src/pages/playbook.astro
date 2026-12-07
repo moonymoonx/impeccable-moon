@@ -1,0 +1,263 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import InstinctDrill from '../components/InstinctDrill.astro';
+import CommandFinder from '../components/CommandFinder.astro';
+import RuleExplorer from '../components/RuleExplorer.astro';
+import { loadRepoSnapshot } from '../data/repo';
+
+const repo = await loadRepoSnapshot();
+
+const sections = [
+  { id: 'cadence', label: 'Five-step cadence' },
+  { id: 'instinct-drill', label: 'Test your instinct' },
+  { id: 'command-finder', label: `All ${repo.counts.commands} commands` },
+  { id: 'detector-rules', label: `All ${repo.counts.rules} rules` },
+];
+
+const workflowSteps = [
+  {
+    title: '1. Install once in your project',
+    detail: 'Run npx impeccable install from your project folder. It detects your AI coding tools and offers to install the automatic edit hook.',
+    command: 'npx impeccable install',
+  },
+  {
+    title: '2. Teach Impeccable your product',
+    detail: 'Run init once per repository. It scans existing code, asks only what it cannot infer, and writes PRODUCT.md so every later command stays grounded.',
+    command: '/impeccable init',
+  },
+  {
+    title: '3. Capture your visual tokens',
+    detail: 'Run document to extract existing colors, fonts, spacing, and component patterns into DESIGN.md.',
+    command: '/impeccable document',
+  },
+  {
+    title: '4. Aim one command at one section',
+    detail: 'Narrow requests beat sweeping prompts. Ask to critique or refine a single pricing table, navbar, or onboarding card at a time.',
+    command: '/impeccable bolder the pricing cards',
+  },
+  {
+    title: '5. Verify with live mode and the detector',
+    detail: 'Run live to test visual alternatives directly in the browser, then scan files or URLs with the zero-LLM detector.',
+    command: 'npx impeccable detect http://localhost:5173',
+  },
+];
+
+const harnessQuickstart = [
+  {
+    id: 'claude',
+    label: 'Claude Code',
+    invoke: '/impeccable critique the header',
+    note: 'Install via npx impeccable install or /plugin marketplace add pbakaus/impeccable. Project installs write the edit hook to .claude/settings.local.json; plugin installs use plugin/hooks/hooks.json.',
+  },
+  {
+    id: 'gemini',
+    label: 'Gemini / Antigravity',
+    invoke: '/impeccable init',
+    note: 'Skills live in .agent/skills/ for Antigravity or .gemini/skills/ for Gemini CLI. Antigravity reads workspace hooks from .agents/hooks.json.',
+  },
+  {
+    id: 'grok',
+    label: 'Grok Build',
+    invoke: '/impeccable polish settings',
+    note: 'Install with npx impeccable install or grok plugin install pbakaus/impeccable#plugin --trust, then run /hooks-trust once.',
+  },
+  {
+    id: 'codex',
+    label: 'Codex CLI',
+    invoke: '$impeccable harden checkout',
+    note: 'Codex uses $impeccable instead of a slash prefix, or pick from /skills. Approve the hook once under /hooks.',
+  },
+];
+---
+
+<BaseLayout
+  title="Playbook: How to Use Impeccable | Impeccable Field Guide"
+  description={`Step-by-step Impeccable workflow, command drill, interactive ${repo.counts.commands}-command finder, and searchable ${repo.counts.rules}-rule detector reference.`}
+  currentPath="playbook"
+  chapterLabel="Chapter 2 of 3"
+  readingTime="6 min read"
+  sections={sections}
+  prev={{ href: 'anatomy', label: 'Chapter 1: How Impeccable is built' }}
+  next={{ href: 'craft-a-skill', label: 'Chapter 3: Craft your own skill' }}
+>
+  <section class="hero-band">
+    <h1>Direct your AI with exact design verbs</h1>
+    <p class="lead">
+      Impeccable works best when you treat it like a design collaborator. Teach it your product once, point a named verb at one UI section at a time, and let the deterministic detector catch mechanical slips automatically.
+    </p>
+  </section>
+
+  <section class="section-band" id="cadence">
+    <h2>The five-step project cadence</h2>
+    <p>
+      Start every new or existing UI project with this repeatable sequence. Copy any step directly into your terminal or agent chat.
+    </p>
+
+    <div class="steps-ledger">
+      {workflowSteps.map((step) => (
+        <div class="step-row">
+          <div class="step-text">
+            <h3 class="step-title">{step.title}</h3>
+            <p class="small-copy step-desc">{step.detail}</p>
+          </div>
+          <div class="step-action">
+            <code class="step-cmd">{step.command}</code>
+            <button
+              type="button"
+              class="ks-button ks-button-secondary ks-button-compact"
+              data-step-copy={step.command}
+            >
+              <span data-copy-label>Copy</span>
+            </button>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <div class="tool-quickstart">
+      <h3 class="quickstart-heading">Syntax by AI coding tool</h3>
+      <div class="ks-instrument-strip" role="tablist" aria-label="Select AI coding tool instructions" data-tool-tablist>
+        {harnessQuickstart.map((tool, idx) => (
+          <button
+            type="button"
+            class={`ks-instrument-key${idx === 0 ? ' is-active' : ''}`}
+            role="tab"
+            id={`tool-tab-${tool.id}`}
+            aria-controls={`tool-panel-${tool.id}`}
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            data-tool-tab={tool.id}
+          >
+            {tool.label}
+          </button>
+        ))}
+      </div>
+
+      {harnessQuickstart.map((tool, idx) => (
+        <div
+          class="paper-well tool-panel"
+          role="tabpanel"
+          id={`tool-panel-${tool.id}`}
+          aria-labelledby={`tool-tab-${tool.id}`}
+          data-tool-panel={tool.id}
+          hidden={idx !== 0}
+        >
+          <p class="mono tool-invoke">Command syntax: <code>{tool.invoke}</code></p>
+          <p class="small-copy">{tool.note}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section-band" id="instinct-drill">
+    <h2>Test your instinct: pick the right command</h2>
+    <p>
+      Read each real UI symptom and pick the exact verb before looking up the table. Each wrong answer explains why neighboring commands solve a different problem.
+    </p>
+    <InstinctDrill drills={repo.instinctDrills} />
+  </section>
+
+  <section class="section-band" id="command-finder">
+    <h2>Interactive finder: all {repo.counts.commands} commands</h2>
+    <p>
+      Every row below comes directly from <code>skill/scripts/command-metadata.json</code>. Filter by stage or type how the UI looks right now to find the exact command and copy a ready-to-run prompt.
+    </p>
+    <CommandFinder commands={repo.commands} />
+  </section>
+
+  <section class="section-band" id="detector-rules">
+    <h2>Detector explorer: all {repo.counts.rules} automated rules</h2>
+    <p>
+      Even without running an LLM, the Rust engine catches {repo.counts.slopRules} recognizable AI tells and {repo.counts.qualityRules} measurable quality issues. Gold badges mark AI tells and gray badges with patina dots mark quality rules.
+    </p>
+    <RuleExplorer rules={repo.rules} />
+  </section>
+</BaseLayout>
+
+<style>
+  .steps-ledger {
+    margin-top: 20px;
+    border: 1px solid var(--ks-rule);
+    border-radius: var(--ks-radius-md);
+    background: var(--ks-paper-raised);
+  }
+
+  .step-row {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--ks-rule);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px 20px;
+  }
+
+  .step-row:last-child {
+    border-bottom: 0;
+  }
+
+  .step-text {
+    max-width: 54ch;
+  }
+
+  .step-title {
+    margin: 0 0 4px;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .step-desc {
+    margin: 0;
+    color: var(--ks-text);
+  }
+
+  .step-action {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .step-cmd {
+    color: var(--ks-patina-deep);
+    background: var(--ks-paper-deep);
+    border: 1px solid var(--ks-rule);
+  }
+
+  .tool-quickstart {
+    margin-top: 28px;
+    display: grid;
+    gap: 12px;
+  }
+
+  .quickstart-heading {
+    margin: 0;
+  }
+
+  .tool-panel {
+    max-width: 66ch;
+  }
+
+  .tool-invoke {
+    margin: 0 0 8px;
+    font-size: 0.875rem;
+    color: var(--ks-ink);
+  }
+</style>
+
+<script>
+  import { bindCopyButton, setupTablist } from '../lib/controls';
+
+  const toolTablist = document.querySelector('[data-tool-tablist]');
+  const toolPanels = document.querySelectorAll<HTMLElement>('[data-tool-panel]');
+
+  setupTablist(toolTablist, (btn) => {
+    const target = btn.dataset.toolTab;
+    toolPanels.forEach((panel) => {
+      panel.hidden = panel.dataset.toolPanel !== target;
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-step-copy]').forEach((btn) => {
+    bindCopyButton(btn, () => btn.dataset.stepCopy || '', 'Copy');
+  });
+</script>
