@@ -22,10 +22,42 @@ const sections = [
   prev={{ href: 'playbook', label: 'Chapter 2: How to use Impeccable' }}
 >
   <section class="hero-band">
-    <h1>Six lessons from Impeccable for building your own skills</h1>
-    <p class="lead">
-      You do not need to hand-write every line of Markdown or Rust to create modular AI skills. Once you see why Impeccable separates routers, playbooks, memory, and checks, you can direct Claude, Gemini, or Grok to scaffold clean skills instead of single bloated prompts.
-    </p>
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <h1>Six lessons from Impeccable for building your own skills</h1>
+        <p class="lead">
+          You do not need to hand-write every line of Markdown or Rust to create modular AI skills. Once you see why Impeccable separates routers, playbooks, memory, and checks, you can direct Claude, Gemini, or Grok to scaffold clean skills instead of single bloated prompts.
+        </p>
+      </div>
+
+      <aside class="paper-panel chapter-plate" aria-label="Skill builder specification">
+        <div class="plate-head">
+          <p class="plate-title">Workbench components</p>
+          <span class="ks-tag ks-tag-status">
+            <span class="ks-dot ks-dot-patina" aria-hidden="true"></span>
+            Portable pattern
+          </span>
+        </div>
+        <dl class="plate-rows">
+          <div class="plate-row">
+            <dt>Core lessons</dt>
+            <dd class="mono tabular">{repo.principles.length} architectural rules</dd>
+          </div>
+          <div class="plate-row">
+            <dt>Starting presets</dt>
+            <dd class="mono tabular">{repo.archetypes.length} skill archetypes</dd>
+          </div>
+          <div class="plate-row">
+            <dt>Composable modules</dt>
+            <dd class="mono tabular">5 toggleable layers</dd>
+          </div>
+          <div class="plate-row">
+            <dt>Tool folders</dt>
+            <dd class="mono tabular">6 target AI harnesses</dd>
+          </div>
+        </dl>
+      </aside>
+    </div>
   </section>
 
   <section class="section-band" id="six-patterns">
@@ -73,14 +105,23 @@ const sections = [
   .principles-list {
     margin-top: 24px;
     display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
     min-width: 0;
+  }
+
+  @media (max-width: 1280px) {
+    .principles-list {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   .principle-block {
     min-width: 0;
     display: grid;
+    grid-template-rows: auto auto 1fr;
     gap: 14px;
+    align-content: start;
   }
 
   .principle-title {

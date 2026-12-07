@@ -8,7 +8,7 @@ export interface Props {
 const { rules } = Astro.props;
 const slopCount = rules.filter((r) => r.category === 'slop').length;
 const qualityCount = rules.filter((r) => r.category === 'quality').length;
-const INITIAL_LIMIT = 14;
+const INITIAL_LIMIT = 16;
 ---
 
 <Fragment set:html={'<!-- impeccable-disable marketing-buzzword: RuleExplorer displays literal rule descriptions from crates/live/assets/antipatterns.json -->'} />
@@ -105,13 +105,17 @@ const INITIAL_LIMIT = 14;
   }
 
   .rules-controls {
-    display: grid;
-    gap: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px 24px;
     margin-bottom: 14px;
   }
 
   .rules-search-box {
-    max-width: 440px;
+    flex: 1 1 260px;
+    max-width: 340px;
     display: grid;
     gap: 6px;
   }
@@ -126,16 +130,35 @@ const INITIAL_LIMIT = 14;
   }
 
   .rules-ledger {
-    border: 1px solid var(--ks-rule);
-    border-radius: var(--ks-radius-md);
+    border: 1px solid var(--ks-rule-strong);
+    border-radius: var(--ks-radius-panel);
     background: var(--ks-paper-raised);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     overflow: hidden;
   }
 
+  @media (max-width: 1120px) {
+    .rules-ledger {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
   .rule-row {
-    padding: 14px 18px;
+    min-width: 0;
+    padding: 16px 20px;
     border-bottom: 1px solid var(--ks-rule);
     transition: background-color var(--ks-quick) var(--ks-ease);
+  }
+
+  @media (min-width: 1121px) {
+    .rule-row {
+      border-right: 1px solid var(--ks-rule);
+    }
+
+    .rule-row:nth-child(2n) {
+      border-right: 0;
+    }
   }
 
   .rule-row:last-child {
@@ -196,7 +219,7 @@ const INITIAL_LIMIT = 14;
 </style>
 
 <script>
-  const INITIAL_LIMIT = 14;
+  const INITIAL_LIMIT = 16;
   const ruleButtons = document.querySelectorAll<HTMLButtonElement>('[data-rule-cat]');
   const ruleSearch = document.getElementById('rule-search') as HTMLInputElement | null;
   const ruleRows = document.querySelectorAll<HTMLElement>('[data-rule-row]');

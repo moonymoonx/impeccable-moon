@@ -15,7 +15,7 @@ const diagnostics: DiagnosticItem[] = [
   {
     id: 'layout',
     ruleId: 'nested-cards & icon-tile-stack',
-    label: 'Structure and cards',
+    label: 'Structure',
     command: '/impeccable distill',
     whatDefaultAiDoes:
       'Stacks an icon tile above the title and traps two inner metric boxes inside a rounded outer card.',
@@ -25,7 +25,7 @@ const diagnostics: DiagnosticItem[] = [
   {
     id: 'surface',
     ruleId: 'side-tab & gradient-text',
-    label: 'Color and restraint',
+    label: 'Color',
     command: '/impeccable quieter',
     whatDefaultAiDoes:
       'Paints headlines with a purple-to-indigo gradient and adds a thick colored left stripe to inner boxes.',
@@ -45,7 +45,7 @@ const diagnostics: DiagnosticItem[] = [
   {
     id: 'copy',
     ruleId: 'marketing-buzzword',
-    label: 'Copy and claims',
+    label: 'Copy',
     command: '/impeccable clarify',
     whatDefaultAiDoes:
       'Fills space with invented metrics ("99.9%"), generic SaaS slogans, and an unclear button label.',
@@ -119,18 +119,17 @@ const diagnostics: DiagnosticItem[] = [
 
     <div class="paper-well diagnostic-panel">
       <h3 class="diagnostic-heading">Inspect what changed</h3>
-      <div class="diagnostic-tabs" role="tablist" aria-label="Diagnostic rule breakdown" data-diag-tablist>
+      <div class="ks-instrument-strip is-paper diagnostic-tabs" role="tablist" aria-label="Diagnostic rule breakdown" data-diag-tablist>
         {diagnostics.map((item, idx) => (
           <button
             type="button"
-            class={`diag-chip${idx === 0 ? ' is-selected' : ''}`}
+            class={`ks-instrument-key${idx === 0 ? ' is-active is-selected' : ''}`}
             role="tab"
             id={`diag-tab-${item.id}`}
             aria-controls={`diag-panel-${item.id}`}
             aria-selected={idx === 0 ? 'true' : 'false'}
             data-diag-id={item.id}
           >
-            <span class="chip-dot" aria-hidden="true"></span>
             {item.label}
           </button>
         ))}
@@ -257,51 +256,12 @@ const diagnostics: DiagnosticItem[] = [
   }
 
   .diagnostic-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
     margin-bottom: 16px;
   }
 
-  .diag-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    min-height: 34px;
-    padding: 4px 12px;
-    border-radius: var(--ks-radius-sm);
-    border: 1px solid var(--ks-rule);
-    background: var(--ks-paper);
-    color: var(--ks-text-muted);
-    font-family: var(--ks-font);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background-color var(--ks-quick) var(--ks-ease), border-color var(--ks-quick) var(--ks-ease), color var(--ks-quick) var(--ks-ease);
-  }
-
-  .chip-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--ks-gray-2);
-    flex: none;
-  }
-
-  .diag-chip:hover {
-    border-color: var(--ks-edge);
-    color: var(--ks-ink);
-  }
-
-  .diag-chip.is-selected {
-    background: var(--ks-paper-raised);
-    color: var(--ks-ink);
-    border-color: var(--ks-edge);
-    box-shadow: var(--ks-cap-lift);
-  }
-
-  .diag-chip.is-selected .chip-dot {
-    background: var(--ks-patina);
+  .diagnostic-tabs .ks-instrument-key {
+    padding: 5px 11px 5px 10px;
+    font-size: 0.72rem;
   }
 
   .diag-meta {
@@ -325,12 +285,6 @@ const diagnostics: DiagnosticItem[] = [
 
   .diag-line:last-child {
     margin-bottom: 0;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .diag-chip {
-      transition: none;
-    }
   }
 </style>
 

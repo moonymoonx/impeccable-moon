@@ -243,6 +243,9 @@ function buildRouterScript(chapterTitles) {
       document.body.scrollTop = 0;
     }
     updateProgress();
+    window.requestAnimationFrame(function () {
+      window.dispatchEvent(new Event("impeccable:chapter-change"));
+    });
   }
 
   function navigateToHash(rawHash, pushHistory) {
@@ -262,6 +265,9 @@ function buildRouterScript(chapterTitles) {
     if (ownerView && ownerView.dataset.chapterView && ownerView.dataset.chapterView !== activeChapter) {
       activateChapter(ownerView.dataset.chapterView, { scrollToTop: false, updateHash: false });
     }
+    document.querySelectorAll("details.mobile-toc[open]").forEach(function (el) {
+      el.removeAttribute("open");
+    });
     targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
     var tocList = document.querySelector('[data-rail-toc="' + activeChapter + '"]');
     if (tocList) {

@@ -197,7 +197,7 @@ const currentSlug = currentPath.replace(/^\/+|\/+$/g, '') || 'overview';
             )}
 
             {next && (
-              <a class="pager-link" href={withBase(next.href)}>
+              <a class="pager-link pager-link-next" href={withBase(next.href)}>
                 <span class="pager-dir">Next chapter</span>
                 <span class="pager-title">{next.label}</span>
               </a>

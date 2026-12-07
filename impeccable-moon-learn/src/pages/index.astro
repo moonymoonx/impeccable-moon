@@ -44,39 +44,39 @@ const sections = [
         </div>
       </div>
 
-      <aside class="paper-panel repo-ledger" aria-label="Live repository specification">
-        <div class="ledger-head">
-          <p class="ledger-title">Inside this checkout</p>
+      <aside class="paper-panel chapter-plate" aria-label="Live repository specification">
+        <div class="plate-head">
+          <p class="plate-title">Inside this checkout</p>
           <span class="ks-tag ks-tag-status">
             <span class="ks-dot ks-dot-patina" aria-hidden="true"></span>
             v{repo.counts.engineVersion}
           </span>
         </div>
 
-        <dl class="ledger-rows">
-          <div class="ledger-row">
+        <dl class="plate-rows">
+          <div class="plate-row">
             <dt>Skill router</dt>
             <dd class="mono tabular"><code>SKILL.src.md</code> ({repo.counts.skillLines} lines)</dd>
           </div>
-          <div class="ledger-row">
+          <div class="plate-row">
             <dt>Playbooks</dt>
             <dd class="mono tabular">{repo.counts.referenceFiles} Markdown files</dd>
           </div>
-          <div class="ledger-row">
+          <div class="plate-row">
             <dt>Reviewer roles</dt>
             <dd class="mono tabular">{repo.counts.agentFiles} subagent specs</dd>
           </div>
-          <div class="ledger-row">
+          <div class="plate-row">
             <dt>Compiled builds</dt>
             <dd class="mono tabular">{repo.counts.providers} AI coding tools</dd>
           </div>
-          <div class="ledger-row">
+          <div class="plate-row">
             <dt>Detector engine</dt>
             <dd class="mono tabular">{repo.counts.rules} rules ({repo.counts.crates} Rust crates)</dd>
           </div>
         </dl>
 
-        <p class="small-copy ledger-foot">
+        <p class="small-copy plate-foot">
           <a href={withBase('anatomy')}>See how all three layers connect</a>
         </p>
       </aside>
@@ -85,12 +85,34 @@ const sections = [
 
   <section class="section-band" id="slop-problem">
     <h2>What goes wrong when you ask an AI to design</h2>
-    <p>
-      Language models learn statistical averages from millions of templates on the web. When a prompt asks for something vague like "make a modern pricing card" or "make it pop", the model picks the most common patterns in its training set.
-    </p>
-    <p>
-      Impeccable breaks that pattern in three places at once: it gives you {repo.counts.commands} exact design commands in <code>skill/reference/</code>, compiles them for {repo.counts.providers} AI coding tools from one source tree, and runs {repo.counts.rules} deterministic slop and quality rules right after code edits.
-    </p>
+    <div class="problem-grid">
+      <div class="problem-prose">
+        <p>
+          Language models learn statistical averages from millions of templates on the web. When a prompt asks for something vague like "make a modern pricing card" or "make it pop", the model picks the most common patterns in its training set.
+        </p>
+        <p>
+          Impeccable breaks that pattern in three places at once: it gives you {repo.counts.commands} exact design commands in <code>skill/reference/</code>, compiles them for {repo.counts.providers} AI coding tools from one source tree, and runs {repo.counts.rules} deterministic slop and quality rules right after code edits.
+        </p>
+      </div>
+
+      <aside class="paper-well contrast-ledger" aria-label="Three mechanisms that replace AI slop">
+        <p class="contrast-heading mono">Where guesswork fails vs. what replaces it</p>
+        <dl class="plate-rows">
+          <div class="plate-row contrast-row">
+            <dt>Vague prose requests</dt>
+            <dd class="mono tabular">{repo.counts.commands} exact verbs</dd>
+          </div>
+          <div class="plate-row contrast-row">
+            <dt>Tool-specific copies</dt>
+            <dd class="mono tabular">{repo.counts.providers} compiled builds</dd>
+          </div>
+          <div class="plate-row contrast-row">
+            <dt>Unchecked regressions</dt>
+            <dd class="mono tabular">{repo.counts.rules} Rust rules</dd>
+          </div>
+        </dl>
+      </aside>
+    </div>
   </section>
 
   <section class="section-band" id="specimen-bench">
@@ -108,10 +130,10 @@ const sections = [
     </p>
 
     <div class="path-ledger">
-      <article class="path-row">
+      <article class="path-col">
         <div class="path-meta">
-          <h3 class="path-title">Chapter 1: anatomy of the repository</h3>
           <span class="mono path-tag">Markdown + compiler + Rust</span>
+          <h3 class="path-title">Chapter 1: anatomy of the repository</h3>
         </div>
         <p class="path-copy">
           Open the three layers behind the repository, measure progressive disclosure byte budgets, inspect <code>skill/SKILL.src.md</code>, and learn key concepts in plain language.
@@ -119,10 +141,10 @@ const sections = [
         <a class="path-link" href={withBase('anatomy')}>Open Anatomy</a>
       </article>
 
-      <article class="path-row">
+      <article class="path-col">
         <div class="path-meta">
-          <h3 class="path-title">Chapter 2: playbook and detector</h3>
           <span class="mono path-tag">{repo.counts.commands} commands · {repo.counts.rules} rules</span>
+          <h3 class="path-title">Chapter 2: playbook and detector</h3>
         </div>
         <p class="path-copy">
           Follow the five-step cadence, test your instinct on real scenarios, search all {repo.counts.commands} commands by symptom, and inspect all {repo.counts.rules} detector rules.
@@ -130,10 +152,10 @@ const sections = [
         <a class="path-link" href={withBase('playbook')}>Open Playbook</a>
       </article>
 
-      <article class="path-row">
+      <article class="path-col">
         <div class="path-meta">
-          <h3 class="path-title">Chapter 3: skill craft workbench</h3>
           <span class="mono path-tag">6 lessons + prompt builder</span>
+          <h3 class="path-title">Chapter 3: skill craft workbench</h3>
         </div>
         <p class="path-copy">
           Apply six architectural lessons extracted from Impeccable to your own skills, and use the Prompt Workbench to generate a blueprint for Claude, Gemini, Grok, or Antigravity.
@@ -145,105 +167,84 @@ const sections = [
 </BaseLayout>
 
 <style>
-  .hero-grid {
+  .problem-grid {
+    margin-top: 8px;
     display: grid;
-    grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
-    gap: 24px 36px;
+    grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+    gap: 20px 36px;
     align-items: start;
   }
 
-  @media (max-width: 900px) {
-    .hero-grid {
+  @media (max-width: 960px) {
+    .problem-grid {
       grid-template-columns: minmax(0, 1fr);
     }
   }
 
-  .hero-copy {
+  .problem-prose {
     min-width: 0;
   }
 
-  .hero-meta {
-    margin: 14px 0 0;
-    color: var(--ks-patina-deep);
-  }
-
-  .repo-ledger {
+  .contrast-ledger {
     min-width: 0;
-    display: grid;
-    gap: 14px;
   }
 
-  .ledger-head {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .ledger-title {
-    margin: 0;
+  .contrast-heading {
+    margin: 0 0 10px;
+    font-size: 0.75rem;
     font-weight: 600;
-    font-size: 1rem;
-    color: var(--ks-ink);
+    color: var(--ks-patina-deep);
+    letter-spacing: 0.04em;
   }
 
-  .ledger-rows {
-    margin: 0;
-    display: grid;
-  }
-
-  .ledger-row {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 6px 12px;
-    padding: 9px 0;
-    border-top: 1px solid var(--ks-rule);
-    font-size: 0.875rem;
-  }
-
-  .ledger-row dt {
-    color: var(--ks-text-muted);
-  }
-
-  .ledger-row dd {
-    margin: 0;
-    color: var(--ks-ink);
-    font-weight: 500;
-  }
-
-  .ledger-foot {
-    margin: 0;
-    padding-top: 10px;
-    border-top: 1px solid var(--ks-rule);
+  .contrast-row dd {
+    color: var(--ks-patina-deep);
+    font-weight: 600;
   }
 
   .path-ledger {
-    margin-top: 20px;
+    margin-top: 22px;
     background: var(--ks-paper-raised);
-    border: 1px solid var(--ks-rule);
-    border-radius: var(--ks-radius-md);
-  }
-
-  .path-row {
-    padding: 20px 24px;
-    border-bottom: 1px solid var(--ks-rule);
+    border: 1px solid var(--ks-rule-strong);
+    border-radius: var(--ks-radius-panel);
     display: grid;
-    gap: 8px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow: hidden;
   }
 
-  .path-row:last-child {
-    border-bottom: 0;
+  @media (max-width: 980px) {
+    .path-ledger {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .path-col {
+    padding: 24px 26px;
+    border-right: 1px solid var(--ks-rule);
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 12px;
+    align-content: start;
+  }
+
+  .path-col:last-child {
+    border-right: 0;
+  }
+
+  @media (max-width: 980px) {
+    .path-col {
+      border-right: 0;
+      border-bottom: 1px solid var(--ks-rule);
+    }
+
+    .path-col:last-child {
+      border-bottom: 0;
+    }
   }
 
   .path-meta {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 8px 16px;
+    display: grid;
+    gap: 6px;
   }
 
   .path-title {
@@ -253,12 +254,13 @@ const sections = [
   }
 
   .path-tag {
-    font-size: 0.8125rem;
+    font-size: 0.78125rem;
     color: var(--ks-patina-deep);
   }
 
   .path-copy {
     margin: 0;
+    font-size: 0.9375rem;
   }
 
   .path-link {

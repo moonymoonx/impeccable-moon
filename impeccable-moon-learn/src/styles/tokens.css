@@ -22,8 +22,9 @@
   --ks-kinpaku: oklch(84% 0.19 80.46);
   --ks-kinpaku-vivid: oklch(87% 0.20 85);
   --ks-kinpaku-rich: oklch(77% 0.13 82);
-  --ks-kinpaku-deep: oklch(61% 0.085 78);
-  --ks-on-gold: oklch(14% 0.018 95);
+  --ks-kinpaku-deep:   oklch(61% 0.085 78);
+  --ks-on-gold:        oklch(14% 0.018 95);
+  --ks-gold-line:      var(--ks-kinpaku-rich);
 
   /* Verdigris patina: text-safe accent, links, focus, quality state */
   --ks-patina: oklch(70% 0.12 188);
@@ -46,6 +47,7 @@
 
   /* Rules and control boundaries */
   --ks-rule: oklch(13% 0 0 / 0.08);
+  --ks-rule-strong: oklch(13% 0 0 / 0.14);
   --ks-edge: oklch(13% 0 0 / 0.45);
   --ks-focus-ring: var(--ks-patina-deep);
 
@@ -62,7 +64,9 @@
   --ks-control-md: 34px;
   --ks-control-lg: 44px;
 
-  /* Shadows and depth (hardware controls only; panels sit flat with hairline borders) */
+  /* Shadows and depth (hardware controls and detached surfaces only) */
+  --ks-lift-1: 0 1px 1px oklch(13% 0 0 / 0.05), 0 2px 3px oklch(13% 0 0 / 0.04), 0 6px 12px oklch(13% 0 0 / 0.05);
+  --ks-lift-2: 0 1px 1px oklch(13% 0 0 / 0.04), 0 3px 5px oklch(13% 0 0 / 0.05), 0 12px 20px oklch(13% 0 0 / 0.06), 0 32px 48px oklch(13% 0 0 / 0.07);
   --ks-key-lift: 0 1px 2px oklch(0% 0 0 / 0.4);
   --ks-cap-lift: inset 0 1px 0 oklch(100% 0 0 / 0.9), 0 1px 0 oklch(13% 0 0 / 0.14), 0 2px 3px oklch(13% 0 0 / 0.08);
   --ks-cap-press: inset 0 1px 2px oklch(13% 0 0 / 0.14);
@@ -75,11 +79,12 @@
   --ks-font-display: "Alumni Sans", "Albert Sans", Arial, sans-serif;
   --ks-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
-  /* Section cadence */
-  --ks-section-pad: clamp(40px, 4.8vw, 64px);
+  /* Layout & cadence */
+  --ks-shell-max: 1680px;
+  --ks-section-pad: clamp(44px, 5vw, 72px);
 
   /* Motion */
   --ks-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ks-quick: 140ms;
+  --ks-quick: 120ms;
   --ks-settle: 220ms;
 }

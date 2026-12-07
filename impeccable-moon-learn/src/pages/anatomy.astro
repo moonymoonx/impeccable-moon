@@ -46,10 +46,42 @@ function describeEmittedFrontmatter(provider: ProviderEntry): string {
   next={{ href: 'playbook', label: 'Chapter 2: How to use Impeccable' }}
 >
   <section class="hero-band">
-    <h1>Inside Impeccable's three-layer architecture</h1>
-    <p class="lead">
-      Many starter skills are one long text prompt pasted into a single Markdown file. Impeccable works reliably across {repo.counts.providers} AI coding tools because it separates instructions, tool compilation, and mechanical checks into three distinct layers.
-    </p>
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <h1>Inside Impeccable's three-layer architecture</h1>
+        <p class="lead">
+          Many starter skills are one long text prompt pasted into a single Markdown file. Impeccable works reliably across {repo.counts.providers} AI coding tools because it separates instructions, tool compilation, and mechanical checks into three distinct layers.
+        </p>
+      </div>
+
+      <aside class="paper-panel chapter-plate" aria-label="Architecture specification">
+        <div class="plate-head">
+          <p class="plate-title">Layer breakdown</p>
+          <span class="ks-tag ks-tag-status">
+            <span class="ks-dot ks-dot-patina" aria-hidden="true"></span>
+            Source-first
+          </span>
+        </div>
+        <dl class="plate-rows">
+          <div class="plate-row">
+            <dt>Layer 1: Skill</dt>
+            <dd class="mono tabular">{repo.counts.skillLines}-line router · {repo.counts.referenceFiles} playbooks</dd>
+          </div>
+          <div class="plate-row">
+            <dt>Layer 2: Compiler</dt>
+            <dd class="mono tabular">{repo.counts.providers} native tool builds</dd>
+          </div>
+          <div class="plate-row">
+            <dt>Layer 3: Engine</dt>
+            <dd class="mono tabular">{repo.counts.rules} rules ({repo.counts.crates} crates)</dd>
+          </div>
+          <div class="plate-row">
+            <dt>Reviewer roles</dt>
+            <dd class="mono tabular">{repo.counts.agentFiles} subagent specs</dd>
+          </div>
+        </dl>
+      </aside>
+    </div>
   </section>
 
   <section class="section-band" id="three-layers">
@@ -170,8 +202,14 @@ function describeEmittedFrontmatter(provider: ProviderEntry): string {
   .glossary-grid {
     margin: 22px 0 0;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  @media (max-width: 1160px) {
+    .glossary-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   @media (max-width: 780px) {

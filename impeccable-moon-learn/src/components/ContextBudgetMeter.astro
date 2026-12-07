@@ -73,6 +73,13 @@ const fullTotalKb = formatKb(defaultSample.skillBytes + defaultSample.totalRefer
           style={`width:${pctOfFull(defaultSample.playbookBytes, defaultSample)}`}
         ></div>
       </div>
+      <div class="bar-scale mono" aria-hidden="true">
+        <span>0%</span>
+        <span>25%</span>
+        <span>50%</span>
+        <span>75%</span>
+        <span>100%</span>
+      </div>
     </div>
 
     <div class="budget-breakdown">
@@ -140,13 +147,21 @@ const fullTotalKb = formatKb(defaultSample.skillBytes + defaultSample.totalRefer
   }
 
   .bar-track {
-    height: 16px;
+    height: 18px;
     width: 100%;
     background: var(--ks-paper-deep);
     border: 1px solid var(--ks-rule);
     border-radius: var(--ks-radius-sm);
+    box-shadow: var(--ks-track-recess);
     overflow: hidden;
     display: flex;
+  }
+
+  .bar-scale {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--ks-text-faint);
   }
 
   .bar-fill-full {

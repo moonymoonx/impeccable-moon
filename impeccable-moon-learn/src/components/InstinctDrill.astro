@@ -129,14 +129,18 @@ const { drills } = Astro.props;
     padding: 6px 14px;
     border-radius: var(--ks-radius-sm);
     border: 1px solid var(--ks-edge);
-    background: var(--ks-paper);
+    background: var(--ks-paper-raised);
     cursor: pointer;
-    transition: border-color var(--ks-quick) var(--ks-ease), background-color var(--ks-quick) var(--ks-ease);
+    transition: border-color var(--ks-quick) var(--ks-ease), background-color var(--ks-quick) var(--ks-ease), box-shadow var(--ks-quick) var(--ks-ease);
   }
 
   .drill-option:hover {
     border-color: var(--ks-ink);
-    background: var(--ks-paper-raised);
+    box-shadow: var(--ks-cap-lift);
+  }
+
+  .drill-option:active {
+    box-shadow: var(--ks-cap-press);
   }
 
   .drill-option.is-correct {

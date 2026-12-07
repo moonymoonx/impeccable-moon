@@ -81,10 +81,42 @@ const harnessQuickstart = [
   next={{ href: 'craft-a-skill', label: 'Chapter 3: Craft your own skill' }}
 >
   <section class="hero-band">
-    <h1>Direct your AI with exact design verbs</h1>
-    <p class="lead">
-      Impeccable works best when you treat it like a design collaborator. Teach it your product once, point a named verb at one UI section at a time, and let the deterministic detector catch mechanical slips automatically.
-    </p>
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <h1>Direct your AI with exact design verbs</h1>
+        <p class="lead">
+          Impeccable works best when you treat it like a design collaborator. Teach it your product once, point a named verb at one UI section at a time, and let the deterministic detector catch mechanical slips automatically.
+        </p>
+      </div>
+
+      <aside class="paper-panel chapter-plate" aria-label="Playbook specification">
+        <div class="plate-head">
+          <p class="plate-title">Daily workflow scope</p>
+          <span class="ks-tag ks-tag-status">
+            <span class="ks-dot ks-dot-patina" aria-hidden="true"></span>
+            Live metadata
+          </span>
+        </div>
+        <dl class="plate-rows">
+          <div class="plate-row">
+            <dt>Project cadence</dt>
+            <dd class="mono tabular">{workflowSteps.length} repeatable steps</dd>
+          </div>
+          <div class="plate-row">
+            <dt>Design verbs</dt>
+            <dd class="mono tabular">{repo.counts.commands} commands</dd>
+          </div>
+          <div class="plate-row">
+            <dt>Practice drill</dt>
+            <dd class="mono tabular">{repo.instinctDrills.length} real scenarios</dd>
+          </div>
+          <div class="plate-row">
+            <dt>Detector rules</dt>
+            <dd class="mono tabular">{repo.counts.slopRules} tells · {repo.counts.qualityRules} quality</dd>
+          </div>
+        </dl>
+      </aside>
+    </div>
   </section>
 
   <section class="section-band" id="cadence">
@@ -94,8 +126,9 @@ const harnessQuickstart = [
     </p>
 
     <div class="steps-ledger">
-      {workflowSteps.map((step) => (
+      {workflowSteps.map((step, idx) => (
         <div class="step-row">
+          <span class="mono step-num tabular" aria-hidden="true">0{idx + 1}</span>
           <div class="step-text">
             <h3 class="step-title">{step.title}</h3>
             <p class="small-copy step-desc">{step.detail}</p>
@@ -116,7 +149,7 @@ const harnessQuickstart = [
 
     <div class="tool-quickstart">
       <h3 class="quickstart-heading">Syntax by AI coding tool</h3>
-      <div class="ks-instrument-strip" role="tablist" aria-label="Select AI coding tool instructions" data-tool-tablist>
+      <div class="ks-instrument-strip is-paper" role="tablist" aria-label="Select AI coding tool instructions" data-tool-tablist>
         {harnessQuickstart.map((tool, idx) => (
           <button
             type="button"
@@ -175,20 +208,37 @@ const harnessQuickstart = [
 
 <style>
   .steps-ledger {
-    margin-top: 20px;
-    border: 1px solid var(--ks-rule);
-    border-radius: var(--ks-radius-md);
+    margin-top: 22px;
+    border: 1px solid var(--ks-rule-strong);
+    border-radius: var(--ks-radius-panel);
     background: var(--ks-paper-raised);
+    overflow: hidden;
   }
 
   .step-row {
-    padding: 16px 20px;
+    padding: 18px 22px;
     border-bottom: 1px solid var(--ks-rule);
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) auto;
     align-items: center;
-    gap: 12px 20px;
+    gap: 12px 24px;
+  }
+
+  @media (max-width: 960px) {
+    .step-row {
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .step-num {
+      display: none;
+    }
+  }
+
+  .step-num {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ks-patina-deep);
   }
 
   .step-row:last-child {
@@ -196,7 +246,7 @@ const harnessQuickstart = [
   }
 
   .step-text {
-    max-width: 54ch;
+    min-width: 0;
   }
 
   .step-title {
@@ -214,7 +264,14 @@ const harnessQuickstart = [
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    justify-content: flex-end;
     gap: 8px;
+  }
+
+  @media (max-width: 960px) {
+    .step-action {
+      justify-content: flex-start;
+    }
   }
 
   .step-cmd {
@@ -224,7 +281,7 @@ const harnessQuickstart = [
   }
 
   .tool-quickstart {
-    margin-top: 28px;
+    margin-top: 30px;
     display: grid;
     gap: 12px;
   }
@@ -234,7 +291,7 @@ const harnessQuickstart = [
   }
 
   .tool-panel {
-    max-width: 66ch;
+    max-width: 78ch;
   }
 
   .tool-invoke {
