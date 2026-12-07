@@ -12,7 +12,7 @@ const defaultArchetype = archetypes[0];
 
 <section class="workbench" aria-label="Interactive skill architecture prompt builder">
   <div class="workbench-top">
-    <div class="ks-instrument-strip" role="tablist" aria-label="Skill archetype preset" data-arch-tablist>
+    <div class="ks-instrument-strip" role="tablist" aria-label="Skill archetype preset" data-archetype-tablist>
       {archetypes.map((arch, idx) => (
         <button
           type="button"
@@ -236,7 +236,7 @@ const defaultArchetype = archetypes[0];
   const rawData = document.getElementById('archetypes-data')?.textContent || '[]';
   const archetypes: Archetype[] = JSON.parse(rawData);
 
-  const archTablist = document.querySelector('[data-arch-tablist]');
+  const archTablist = document.querySelector('[data-archetype-tablist]');
   const builderPanel = document.getElementById('builder-tabpanel');
   const nameInput = document.getElementById('builder-name') as HTMLInputElement | null;
   const goalInput = document.getElementById('builder-goal') as HTMLInputElement | null;
